@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reconocimiento de Fuerzas en la Vida Cotidiana</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- KaTeX para notación matemática y vectorial -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: #cbd5e1;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #1d4ed8;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.75rem;
+        }
+        .tab-active {
+            background-color: #1e3a8a;
+            color: #ffffff;
+            border-bottom: 4px solid #38bdf8;
+        }
+        .tab-inactive {
+            background-color: #ffffff;
+            color: #334155;
+            border-bottom: 4px solid transparent;
+        }
+        .tab-inactive:hover {
+            background-color: #f1f5f9;
+            color: #1e3a8a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO INSTITUCIONAL FIJO -->
+    <header class="sticky top-0 z-50 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+                    Reconocimiento de Fuerzas en la Vida Cotidiana
+                </h1>
+                <p class="text-xs sm:text-sm text-sky-300 font-medium">
+                    Introducción Conceptual a las Interacciones Mecánicas
+                </p>
+            </div>
+            <div class="bg-slate-800 border border-slate-600 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-300 self-start sm:self-auto shadow-inner">
+                Prof. Ernesto Medeiros | Curso: 2.º EMS (Introducción a la Mecánica)
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN POR PESTAÑAS -->
+        <nav class="bg-white border-b border-slate-200 shadow-sm overflow-x-auto" aria-label="Pestañas de reconocimiento de fuerzas">
+            <div class="max-w-7xl mx-auto flex min-w-max sm:min-w-0">
+                <button id="btn-tab-0" onclick="switchTab(0)" class="tab-active flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+                    1. Fuerza Peso
+                </button>
+                <button id="btn-tab-1" onclick="switchTab(1)" class="tab-inactive flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    2. Fuerza Normal
+                </button>
+                <button id="btn-tab-2" onclick="switchTab(2)" class="tab-inactive flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    3. Fuerza de Tensión
+                </button>
+                <button id="btn-tab-3" onclick="switchTab(3)" class="tab-inactive flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                    4. Fuerza de Rozamiento
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- BARRA DE CONCEPTO CLAVE Y OPCIONES VISUALES -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div id="theory-banner" class="space-y-1 flex-1">
+                <!-- Se actualiza dinámicamente según la pestaña activa -->
+            </div>
+            <div class="flex flex-wrap items-center gap-3 bg-slate-50 px-3.5 py-2.5 rounded-lg border border-slate-200 text-xs sm:text-sm shrink-0">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 select-none">
+                    <input type="checkbox" id="chk-vectors" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    Vectores
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 select-none">
+                    <input type="checkbox" id="chk-agent" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    Agente &rarr; Receptor
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 select-none">
+                    <input type="checkbox" id="chk-angle" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    Ángulo $90^\circ$ / Dirección
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 select-none">
+                    <input type="checkbox" id="chk-values" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    Valores (N)
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-medium text-slate-700 select-none">
+                    <input type="checkbox" id="chk-grid" checked class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                    Cuadrícula
+                </label>
+            </div>
+        </section>
+
+        <!-- ZONA INTERACTIVA: ESCENA COTIDIANA + CONTROLES + GRÁFICO COMPARATIVO -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- COLUMNA IZQUIERDA (7 cols): CANVAS DE ESCENA COTIDIANA -->
+            <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 id="sim-title" class="text-base sm:text-lg font-bold text-slate-800">Escena Cotidiana</h2>
+                    <span id="interaction-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        Interacción
+                    </span>
+                </div>
+                <div class="relative w-full h-72 sm:h-96 bg-slate-100 rounded-xl border border-slate-300 overflow-hidden">
+                    <canvas id="simCanvas"></canvas>
+                </div>
+                <!-- Ficha de caracterización vectorial de la fuerza -->
+                <div id="live-readout" class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <!-- Tarjetas de Agente, Receptor, Dirección/Sentido y Módulo -->
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA (5 cols): CONTROLES + GRÁFICO COMPARATIVO -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+                <!-- PANEL DE CONTROLES -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 space-y-4">
+                    <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">
+                        Explorar Situaciones Cotidianas
+                    </h3>
+                    <div id="controls-container" class="space-y-4">
+                        <!-- Controles específicos inyectados por JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPONENTE PEDAGÓGICO INFERIOR: INDAGACIÓN GUIADA Y PREGUNTAS DE COMPRENSIÓN -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+            <!-- 1. ACTIVIDADES DE INDAGACIÓN GUIADA -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="bg-blue-100 text-blue-800 font-extrabold text-xs px-2.5 py-1 rounded-md uppercase tracking-wide">
+                        Exploración
+                    </span>
+                    <h3 class="text-lg font-bold text-slate-800">Actividades de indagación guiada</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Observa atentamente la escena, identifica los cuerpos que interactúan y responde en tu cuaderno siguiendo estas tres consignas:
+                </p>
+                <div id="inquiry-container" class="space-y-3">
+                    <!-- 3 consignas paso a paso -->
+                </div>
+            </div>
+
+            <!-- 2. PREGUNTAS DE COMPRENSIÓN -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                    <span class="bg-emerald-100 text-emerald-800 font-extrabold text-xs px-2.5 py-1 rounded-md uppercase tracking-wide">
+                        Autoevaluación
+                    </span>
+                    <h3 class="text-lg font-bold text-slate-800">Preguntas de comprensión</h3>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Pon a prueba tu reconocimiento de fuerzas seleccionando una respuesta y presionando <strong>Comprobar</strong>.
+                </p>
+                <div id="quiz-container" class="space-y-4">
+                    <!-- 3 preguntas de opción múltiple -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-slate-900 text-slate-400 text-xs text-center py-4 mt-8 border-t border-slate-800">
+        <p>Prof. Ernesto Medeiros | Curso: 2.º EMS (Introducción a la Mecánica) | Unidades en el Sistema Internacional: Newton (N), kilogramo (kg), metro (m).</p>
+    </footer>
+
+    <script>
+        // ============================================================================
+        // CONSTANTES Y ESTADO GLOBAL (ENFOQUE CONCEPTUAL INTRODUCTORIO)
+        // ============================================================================
+        const G = 9.8; // Intensidad del campo gravitatorio terrestre en Newton por kilogramo (N/kg)
+        let activeTab = 0;
+        let lastTimestamp = 0;
+
+        // Objetos cotidianos para Pestaña 1 (Fuerza Peso)
+        const everydayObjects = {
+            thermos: { name: 'Termo con mate', mass: 1.5, color: '#0284c7', border: '#0369a1' },
+            backpack: { name: 'Mochila escolar', mass: 4.0, color: '#ea580c', border: '#9a3412' },
+            flowerpot: { name: 'Maceta de barro', mass: 6.0, color: '#b45309', border: '#78350f' }
+        };
+
+        // Superficies cotidianas para Pestaña 4 (Fuerza de Rozamiento)
+        const frictionSurfaces = {
+            ice: { name: 'Hielo liso', factor: 0.12, color: '#e0f2fe', accent: '#0284c7', roughness: 3 },
+            ceramic: { name: 'Piso de cerámica', factor: 0.30, color: '#f1f5f9', accent: '#64748b', roughness: 8 },
+            wood: { name: 'Madera', factor: 0.50, color: '#fef3c7', accent: '#b45309', roughness: 15 },
+            carpet: { name: 'Alfombra rugosa', factor: 0.80, color: '#e2e8f0', accent: '#334155', roughness: 24 }
+        };
+
+        const state = {
+            showMutual: false, // Interruptor global: Mostrar interacción mutua (fuerza sobre el otro cuerpo)
+            // Pestaña 0: Fuerza Peso (La atracción de la Tierra)
+            tab0: {
+                objectKey: 'backpack', // 'thermos' | 'backpack' | 'flowerpot'
+                situation: 'table',    // 'table' (en una mesa) | 'air' (en el aire) | 'ramp' (en estante inclinado) | 'hanging' (colgando)
+                animPhase: 0,
+                moving: false
+            },
+            // Pestaña 1: Fuerza Normal (El sostén de las superficies)
+            tab1: {
+                scenario: 'table',     // 'table' (mesa horizontal) | 'ramp' (tabla inclinada) | 'wall' (contra la pared)
+                angle: 25,             // grado sexagesimal (0 a 45)
+                detached: false,       // true si se separa el objeto de la superficie (pierde contacto)
+                mass: 3.0              // kilogramo
+            },
+            // Pestaña 2: Fuerza de Tensión (Cuerdas, cables y correas)
+            tab2: {
+                scenario: 'pinata',    // 'pinata' (colgando del techo) | 'dog' (paseando perro con correa) | 'tow' (auto remolcando)
+                tensionLevel: 70,      // porcentaje de tirantez: 0 = floja/destensada (0 N), 1 a 100 = tirante
+                angle: 30              // ángulo de la correa al pasear al perro (grado sexagesimal)
+            },
+            // Pestaña 3: Fuerza de Rozamiento (El freno del contacto rugoso)
+            tab3: {
+                surface: 'wood',       // 'ice' | 'ceramic' | 'wood' | 'carpet'
+                pushDirection: 60,     // -100 (intenta mover a la izquierda) a +100 (intenta mover a la derecha), 0 = sin intento
+                onRamp: false          // opción de ver el cajón apoyado en una tabla inclinada rugosa sin deslizar
+            }
+        };
+
+        // ============================================================================
+        // CONTENIDO PEDAGÓGICO INTRODUCTORIO (SIN LEYES DE NEWTON NI CINEMÁTICA)
+        // ============================================================================
+        const tabContent = [
+            // PESTAÑA 0: FUERZA PESO
+            {
+                title: 'Escena 1: Fuerza Peso — La atracción de la Tierra sobre objetos cotidianos',
+                badge: 'Interacción a distancia: Tierra → Objeto',
+                theoryHTML: `
+                    <div class="text-sm text-slate-800 font-bold">
+                        Fuerza Peso ($\\vec{P}$): Interacción gravitatoria a distancia &nbsp;|&nbsp; Agente: <span class="text-red-600">La Tierra</span> &rarr; Receptor: <span class="text-blue-700">El objeto</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        La Tierra atrae hacia su centro a todos los objetos que están cerca de ella, los toquen o no. Por eso, la flecha del <strong>Peso</strong> apunta <strong>siempre verticalmente hacia abajo</strong>, sin importar si el objeto está apoyado, colgando, en una rampa o en el aire. Su módulo se calcula como $P = m \\cdot g$ (con $g \\approx 9,8\\text{ Newton por kilogramo}$).
+                    </p>
+                `,
+                inquiry: [
+                    '<strong>Identificar Agente y Receptor:</strong> Selecciona la <em>Mochila escolar</em> ($4,0\\text{ kilogramo}$) apoyada <em>En una mesa</em>. Observa la etiqueta junto a la flecha roja: ¿qué cuerpo ejerce la fuerza Peso (agente) y qué cuerpo la recibe (receptor)? ¿Es necesario que la mochila toque el suelo para que la Tierra la atraiga?',
+                    '<strong>Explorar la interacción mutua (Tierra $\\leftrightarrow$ Objeto):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em>. Observa el suelo terrestre en la base de la escena: ¿qué fuerza ejerce la mochila sobre la Tierra? Compara el largo (módulo), la dirección, el sentido y el cuerpo donde se aplica cada flecha.',
+                    '<strong>Comparar distintos objetos y situaciones:</strong> Cambia la situación a <em>En el aire</em> y alterna entre el <em>Termo con mate</em> ($1,5\\text{ kilogramo}$), la <em>Mochila escolar</em> ($4,0\\text{ kilogramo}$) y la <em>Maceta de barro</em> ($6,0\\text{ kilogramo}$). Observa cómo varían simultáneamente ambas fuerzas de la interacción gravitatoria.'
+                ],
+                quiz: [
+                    {
+                        q: '1. Si lanzas una pelota verticalmente hacia arriba, mientras va subiendo por el aire, ¿hacia dónde apunta la Fuerza Peso que actúa sobre ella?',
+                        options: [
+                            'Hacia arriba, acompañando el movimiento de la pelota.',
+                            'Verticalmente hacia abajo, porque la Tierra sigue atrayéndola hacia su centro.',
+                            'Vale $0\\text{ Newton}$ porque no está tocando el suelo.'
+                        ],
+                        correct: 1,
+                        explanation: 'El Peso es la atracción de la Tierra sobre el objeto. Es una interacción a distancia que no depende de si el cuerpo sube, baja o está quieto: siempre apunta verticalmente hacia abajo.'
+                    },
+                    {
+                        q: '2. Al activar la interacción mutua entre la Tierra y una maceta de $6,0\\text{ kilogramo}$ ($58,8\\text{ Newton}$), ¿qué puedes afirmar sobre la fuerza que la maceta ejerce sobre la Tierra?',
+                        options: [
+                            'La maceta no ejerce ninguna fuerza sobre la Tierra porque es muy pequeña.',
+                            'La maceta atrae a la Tierra verticalmente hacia arriba con exactamente $58,8\\text{ Newton}$, aplicada sobre la Tierra.',
+                            'La maceta ejerce una fuerza vertical hacia abajo sobre sí misma.'
+                        ],
+                        correct: 1,
+                        explanation: 'Toda interacción es mutua entre dos cuerpos distintos: si la Tierra atrae a la maceta hacia abajo con $58,8\\text{ Newton}$, la maceta atrae a la Tierra hacia arriba con los mismos $58,8\\text{ Newton}$.'
+                    },
+                    {
+                        q: '3. En el estudio de las interacciones mecánicas, ¿qué cuerpo es el "agente" que ejerce la Fuerza Peso sobre un termo con mate?',
+                        options: [
+                            'La mesa donde está apoyado el termo.',
+                            'El aire que rodea al termo.',
+                            'El planeta Tierra.'
+                        ],
+                        correct: 2,
+                        explanation: 'Toda fuerza surge de una interacción entre dos cuerpos. En la Fuerza Peso, el cuerpo que ejerce la atracción gravitatoria (agente) es siempre la Tierra.'
+                    }
+                ]
+            },
+
+            // PESTAÑA 1: FUERZA NORMAL
+            {
+                title: 'Escena 2: Fuerza Normal — El sostén perpendicular de las superficies',
+                badge: 'Interacción por contacto: Superficie ↔ Libro',
+                theoryHTML: `
+                    <div class="text-sm text-slate-800 font-bold">
+                        Fuerza Normal ($\\vec{N}$): Fuerza de contacto &nbsp;|&nbsp; Agente: <span class="text-emerald-700">La superficie de apoyo</span> &rarr; Receptor: <span class="text-blue-700">El libro</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Cuando un objeto se apoya contra una superficie sólida, esta lo sostiene impidiendo que la atraviese. Se denomina <strong>Normal</strong> porque su dirección es <strong>siempre perpendicular ($90^\\circ$) a la superficie</strong>, apuntando hacia afuera de ella. Si se pierde el contacto, la Normal desaparece ($0\\text{ Newton}$).
+                    </p>
+                `,
+                inquiry: [
+                    '<strong>Perpendicularidad ($90^\\circ$) en distintas superficies:</strong> Observa el libro sobre la <em>Mesa horizontal</em>. Luego cambia a la <em>Tabla inclinada</em> y mueve el deslizador de ángulo de $0^\\circ$ a $45^\\circ$. Fíjate en la escuadra verde de $90^\\circ$: ¿hacia dónde apunta siempre la flecha Normal respecto a la tabla?',
+                    '<strong>Observar la interacción mutua en el punto de contacto:</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> en la mesa, en la tabla inclinada y <em>Contra la pared</em>. ¿Dónde está aplicada la fuerza que el libro ejerce sobre la superficie? ¿Cómo son su módulo y sentido comparados con la Normal?',
+                    '<strong>Condición de contacto:</strong> Con la interacción mutua activada, marca la casilla <em>"Separar objeto de la superficie"</em>. ¿Qué sucede con ambas fuerzas perpendiculares cuando el libro deja de tocar la mesa, la tabla o la pared?'
+                ],
+                quiz: [
+                    {
+                        q: '1. ¿Por qué esta fuerza recibe el nombre de "Normal" en Física?',
+                        options: [
+                            'Porque en geometría "normal" significa perpendicular, y esta fuerza siempre forma $90^\\circ$ con la superficie de contacto.',
+                            'Porque es una fuerza que aparece sin necesidad de contacto.',
+                            'Porque siempre apunta verticalmente hacia arriba, sin importar cómo esté ubicada la superficie.'
+                        ],
+                        correct: 0,
+                        explanation: 'La dirección de la Fuerza Normal la determina la orientación de la superficie de apoyo: siempre forma un ángulo recto ($90^\\circ$) saliendo de dicha superficie.'
+                    },
+                    {
+                        q: '2. Cuando apoyas un libro sobre una mesa y la mesa ejerce una Fuerza Normal de $29,4\\text{ Newton}$ hacia arriba sobre el libro, ¿qué ocurre simultáneamente sobre la mesa?',
+                        options: [
+                            'El libro ejerce una fuerza perpendicular hacia abajo de $29,4\\text{ Newton}$ aplicada sobre la superficie de la mesa.',
+                            'Sobre la mesa no actúa ninguna fuerza.',
+                            'La mesa ejerce otra fuerza hacia arriba sobre sí misma.'
+                        ],
+                        correct: 0,
+                        explanation: 'En el contacto entre ambos cuerpos, mientras la mesa sostiene al libro hacia arriba con $29,4\\text{ Newton}$, el libro presiona a la mesa perpendicularmente hacia abajo con $29,4\\text{ Newton}$.'
+                    },
+                    {
+                        q: '3. Si levantas un libro unos centímetros por encima de la mesa para guardarlo en tu mochila, ¿cuánto vale la Fuerza Normal que la mesa ejerce sobre el libro?',
+                        options: [
+                            'Sigue valiendo lo mismo que cuando estaba apoyado.',
+                            'Vale $0\\text{ Newton}$, porque la Normal es una fuerza de contacto y el libro ya no toca la mesa.',
+                            'Apunta hacia abajo para intentar atraerlo.'
+                        ],
+                        correct: 1,
+                        explanation: 'Al perderse el contacto físico entre la superficie y el objeto, desaparece la interacción de sostén: la Fuerza Normal pasa a ser $0\\text{ Newton}$.'
+                    }
+                ]
+            },
+
+            // PESTAÑA 2: FUERZA DE TENSIÓN
+            {
+                title: 'Escena 3: Fuerza de Tensión — Cuerdas, cables y correas flexibles',
+                badge: 'Interacción por contacto: Cuerda / Correa ↔ Objeto',
+                theoryHTML: `
+                    <div class="text-sm text-slate-800 font-bold">
+                        Fuerza de Tensión ($\\vec{T}$): Tracción mediante hilos o cuerdas &nbsp;|&nbsp; Agente: <span class="text-blue-700">La cuerda / correa</span> &rarr; Receptor: <span class="text-slate-700">El cuerpo atado</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Las cuerdas, cables y correas flexibles solo pueden <strong>tirar (jalar)</strong> del objeto al que están sujetos, siguiendo exactamente la misma línea de la cuerda. Una cuerda flexible <strong>nunca puede empujar</strong>: si está floja o destensada, la Tensión es $0\\text{ Newton}$.
+                    </p>
+                `,
+                inquiry: [
+                    '<strong>Cuerda tirante vs. cuerda floja:</strong> Selecciona la situación <em>Auto remolcando a otro con linga</em>. Desliza el control de tirantez hasta $0\\%$ (cuando los autos se acercan y la cuerda queda floja/curva). ¿Qué ocurre con el vector Tensión cuando la cuerda no está estirada?',
+                    '<strong>Tracción mutua en ambos extremos de la cuerda:</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> en los tres escenarios (<em>Piñata colgando</em>, <em>Perro con correa</em> y <em>Auto remolcado</em>). Observa qué ocurre en el gancho del techo, en la mano de la persona o en la camioneta remolcadora: ¿hacia dónde tira la cuerda en cada extremo?',
+                    '<strong>Dirección de la Tensión:</strong> En <em>Perro con correa</em> con tirantez al $80\\%$, modifica el ángulo de la correa con el deslizador. Observa que ambas fuerzas de tracción siguen exactamente la misma línea de la correa pero en sentidos opuestos.'
+                ],
+                quiz: [
+                    {
+                        q: '1. Dos autos están unidos por una cuerda de remolque, pero el auto de atrás avanza más rápido y la cuerda queda completamente floja formando una curva hacia el suelo. ¿Qué puedes afirmar sobre la Fuerza de Tensión?',
+                        options: [
+                            'La cuerda está empujando al auto de adelante.',
+                            'La Fuerza de Tensión vale $0\\text{ Newton}$, porque una cuerda flexible destensada no puede ejercer fuerza.',
+                            'La Tensión apunta verticalmente hacia abajo por la forma de la curva.'
+                        ],
+                        correct: 1,
+                        explanation: 'Una cuerda o linga flexible solo transmite fuerza cuando está estirada (tirante). Si queda floja, deja de tirar y la Tensión es $0\\text{ Newton}$.'
+                    },
+                    {
+                        q: '2. Cuando paseas a un perro con una correa tirante que ejerce $42\\text{ Newton}$ sobre su collar hacia tu mano, ¿qué fuerza se siente simultáneamente en tu mano?',
+                        options: [
+                            'La correa tira de tu mano con $42\\text{ Newton}$ a lo largo de la correa, en sentido hacia el perro.',
+                            'En tu mano no se siente ninguna fuerza.',
+                            'La correa empuja tu mano hacia arriba verticalmente.'
+                        ],
+                        correct: 0,
+                        explanation: 'Una cuerda o correa tensa transmite la tracción entre sus dos extremos: tira de ambos cuerpos conectados con igual módulo ($42\\text{ Newton}$) y sentidos opuestos a lo largo de la correa.'
+                    },
+                    {
+                        q: '3. ¿Puede una cuerda de algodón o un hilo flexible empujar un libro sobre una mesa para alejarlo de ti?',
+                        options: [
+                            'Sí, si se empuja rápidamente.',
+                            'No, las cuerdas flexibles solo pueden tirar (traccionar) de los cuerpos, nunca empujarlos.',
+                            'Sí, pero solo si el libro es liviano.'
+                        ],
+                        correct: 1,
+                        explanation: 'A diferencia de una barra rígida, una cuerda flexible se dobla al intentar empujar con ella; por naturaleza física solo puede ejercer fuerzas de tracción (Tensión).'
+                    }
+                ]
+            },
+
+            // PESTAÑA 3: FUERZA DE ROZAMIENTO
+            {
+                title: 'Escena 4: Fuerza de Rozamiento — El freno del contacto rugoso',
+                badge: 'Interacción por contacto: Piso rugoso ↔ Cajón',
+                theoryHTML: `
+                    <div class="text-sm text-slate-800 font-bold">
+                        Fuerza de Rozamiento ($\\vec{f}_r$): Oposición al deslizamiento &nbsp;|&nbsp; Agente: <span class="text-orange-600">La superficie rugosa</span> &rarr; Receptor: <span class="text-slate-700">El cajón</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Incluso las superficies que parecen lisas tienen irregularidades microscópicas que se traban entre sí. El <strong>Rozamiento</strong> es una fuerza de contacto <strong>paralela a la superficie</strong> (a diferencia de la Normal) que se opone al deslizamiento o al intento de deslizamiento.
+                    </p>
+                `,
+                inquiry: [
+                    '<strong>Dirección paralela y sentido opuesto:</strong> Con el piso de <em>Madera</em> seleccionado, mueve el deslizador de <em>"Intento de empuje"</em> hacia la derecha ($+60\\%$) y luego hacia la izquierda ($-60\\%$). Observa la flecha naranja ($\\vec{f}_r$): ¿es paralela o perpendicular al piso? ¿Hacia dónde apunta respecto al intento de movimiento?',
+                    '<strong>Interacción mutua entre las rugosidades (Piso $\\leftrightarrow$ Cajón):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> mientras empujas el cajón hacia la derecha. Observa la flecha aplicada sobre el piso: ¿hacia dónde arrastra el cajón al piso? Compara su largo y sentido con la fuerza que el piso ejerce sobre el cajón.',
+                    '<strong>Rozamiento en una rampa sin deslizar:</strong> Activa la casilla <em>"Apoyar cajón en tabla inclinada rugosa"</em> con la interacción mutua visible. Observa que mientras la tabla sostiene al cajón hacia arriba de la rampa, el cajón empuja paralelamente a la tabla hacia abajo.'
+                ],
+                quiz: [
+                    {
+                        q: '1. ¿Qué diferencia fundamental existe entre la dirección de la Fuerza Normal y la dirección de la Fuerza de Rozamiento cuando una caja se apoya en el piso?',
+                        options: [
+                            'La Normal es perpendicular ($90^\\circ$) al piso, mientras que el Rozamiento es paralelo al piso.',
+                            'Ambas son perpendiculares al piso, pero apuntan en sentidos opuestos.',
+                            'El Rozamiento apunta siempre verticalmente hacia abajo.'
+                        ],
+                        correct: 0,
+                        explanation: 'Ambas son fuerzas de contacto ejercidas por la superficie, pero se orientan a $90^\\circ$ entre sí: la Normal sostiene perpendicularmente y el Rozamiento frena paralelamente a la superficie.'
+                    },
+                    {
+                        q: '2. Al empujar un cajón hacia la derecha sobre un piso de madera, el piso ejerce una fuerza de rozamiento de $45\\text{ Newton}$ hacia la izquierda sobre el cajón. ¿Qué fuerza ejerce el cajón sobre el piso por ese rozamiento?',
+                        options: [
+                            'El cajón no ejerce fuerza paralela sobre el piso.',
+                            'El cajón ejerce una fuerza de rozamiento de $45\\text{ Newton}$ hacia la derecha, aplicada sobre la superficie del piso.',
+                            'El cajón ejerce $45\\text{ Newton}$ hacia la izquierda sobre el piso.'
+                        ],
+                        correct: 1,
+                        explanation: 'Las rugosidades se traban mutuamente: mientras el piso frena al cajón hacia la izquierda con $45\\text{ Newton}$, el cajón arrastra al piso hacia la derecha con los mismos $45\\text{ Newton}$.'
+                    },
+                    {
+                        q: '3. ¿Cuál es la causa física principal por la que aparece la Fuerza de Rozamiento entre una zapatilla y la vereda?',
+                        options: [
+                            'La atracción magnética entre la goma y el cemento.',
+                            'El enganche y choque entre las rugosidades microscópicas de ambas superficies en contacto.',
+                            'La presión del aire atmosférico sobre los cordones.'
+                        ],
+                        correct: 1,
+                        explanation: 'A nivel microscópico, ninguna superficie es perfectamente plana. Las crestas y valles de ambos materiales se traban al intentar deslizar uno sobre otro.'
+                    }
+                ]
+            }
+        ];
+
+        // ============================================================================
+        // NAVEGACIÓN Y RENDERIZADO MATEMÁTICO
+        // ============================================================================
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function switchTab(index) {
+            activeTab = index;
+            for (let i = 0; i < 4; i++) {
+                const btn = document.getElementById(`btn-tab-${i}`);
+                if (btn) {
+                    btn.className = i === index
+                        ? 'tab-active flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer'
+                        : 'tab-inactive flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer';
+                }
+            }
+
+            const data = tabContent[index];
+            document.getElementById('sim-title').textContent = data.title;
+            document.getElementById('interaction-badge').textContent = data.badge;
+            document.getElementById('theory-banner').innerHTML = data.theoryHTML;
+
+            buildControls(index);
+            buildPedagogy(index);
+            renderMath();
+        }
+
+        function buildControls(index) {
+            const container = document.getElementById('controls-container');
+            const mutualToggleHTML = `
+                <div class="p-3 rounded-lg bg-indigo-50 border border-indigo-200 shadow-xs">
+                    <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+                        <div>
+                            <span class="block text-xs sm:text-sm font-bold text-indigo-950">Mostrar interacción mutua (fuerza sobre el otro cuerpo)</span>
+                            <span class="block text-[11px] text-indigo-700">Visualiza la fuerza de igual módulo y sentido opuesto aplicada en el otro cuerpo</span>
+                        </div>
+                        <input type="checkbox" id="ctrl-mutual-toggle" ${state.showMutual ? 'checked' : ''} class="w-5 h-5 text-indigo-600 rounded shrink-0 cursor-pointer">
+                    </label>
+                </div>
+            `;
+
+            if (index === 0) {
+                const s = state.tab0;
+                container.innerHTML = `
+                    ${mutualToggleHTML}
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">1. Elige un objeto cotidiano:</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setTab0Object('thermos')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.objectKey === 'thermos' ? 'bg-red-600 text-white border-red-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Termo ($1,5\\text{ kg}$)
+                            </button>
+                            <button onclick="setTab0Object('backpack')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.objectKey === 'backpack' ? 'bg-red-600 text-white border-red-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Mochila ($4,0\\text{ kg}$)
+                            </button>
+                            <button onclick="setTab0Object('flowerpot')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.objectKey === 'flowerpot' ? 'bg-red-600 text-white border-red-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Maceta ($6,0\\text{ kg}$)
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">2. Elige la situación del objeto:</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setTab0Situation('table')" class="py-2 px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer ${s.situation === 'table' ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Apoyado en una mesa
+                            </button>
+                            <button onclick="setTab0Situation('hanging')" class="py-2 px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer ${s.situation === 'hanging' ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Colgando de un gancho
+                            </button>
+                            <button onclick="setTab0Situation('ramp')" class="py-2 px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer ${s.situation === 'ramp' ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                En estante inclinado
+                            </button>
+                            <button onclick="setTab0Situation('air')" class="py-2 px-2.5 rounded-lg text-xs font-bold border transition cursor-pointer ${s.situation === 'air' ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                En el aire (lanzado)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pt-1">
+                        <button onclick="triggerTab0Motion()" class="w-full py-2.5 px-3 rounded-lg font-bold text-xs sm:text-sm text-white bg-blue-600 hover:bg-blue-700 transition cursor-pointer shadow-sm">
+                            ${s.moving ? 'Detener movimiento suave' : 'Soltar / Mover suavemente para observar el vector Peso'}
+                        </button>
+                    </div>
+                `;
+            } else if (index === 1) {
+                const s = state.tab1;
+                container.innerHTML = `
+                    ${mutualToggleHTML}
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">1. Elige la superficie de apoyo cotidiana:</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setTab1Scenario('table')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.scenario === 'table' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Mesa horizontal
+                            </button>
+                            <button onclick="setTab1Scenario('ramp')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.scenario === 'ramp' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Tabla inclinada
+                            </button>
+                            <button onclick="setTab1Scenario('wall')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.scenario === 'wall' ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Contra la pared
+                            </button>
+                        </div>
+                    </div>
+                    ${s.scenario === 'ramp' ? `
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                                <label for="ctrl-t1-angle">Inclinación de la tabla</label>
+                                <span id="lbl-t1-angle" class="text-emerald-700 font-bold">${s.angle} grado</span>
+                            </div>
+                            <input type="range" id="ctrl-t1-angle" min="0" max="45" step="1" value="${s.angle}" class="w-full">
+                        </div>
+                    ` : ''}
+                    <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <label class="flex items-center justify-between cursor-pointer select-none">
+                            <span class="text-xs sm:text-sm font-bold text-emerald-900">Separar objeto de la superficie (sin contacto)</span>
+                            <input type="checkbox" id="ctrl-t1-detach" ${s.detached ? 'checked' : ''} class="w-5 h-5 text-emerald-600 rounded">
+                        </label>
+                        <p class="text-[11px] text-emerald-800 mt-1">
+                            Comprueba qué pasa con la Fuerza Normal cuando el libro deja de tocar la superficie.
+                        </p>
+                    </div>
+                `;
+                if (s.scenario === 'ramp') {
+                    document.getElementById('ctrl-t1-angle').addEventListener('input', (e) => {
+                        state.tab1.angle = parseFloat(e.target.value);
+                        document.getElementById('lbl-t1-angle').textContent = `${state.tab1.angle} grado`;
+                    });
+                }
+                document.getElementById('ctrl-t1-detach').addEventListener('change', (e) => {
+                    state.tab1.detached = e.target.checked;
+                });
+            } else if (index === 2) {
+                const s = state.tab2;
+                container.innerHTML = `
+                    ${mutualToggleHTML}
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">1. Elige la situación cotidiana con cuerda o correa:</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setTab2Scenario('pinata')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.scenario === 'pinata' ? 'bg-blue-600 text-white border-blue-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Piñata colgando
+                            </button>
+                            <button onclick="setTab2Scenario('dog')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.scenario === 'dog' ? 'bg-blue-600 text-white border-blue-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Perro con correa
+                            </button>
+                            <button onclick="setTab2Scenario('tow')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.scenario === 'tow' ? 'bg-blue-600 text-white border-blue-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Auto remolcado
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                            <label for="ctrl-t2-tension">Estado de la cuerda / correa</label>
+                            <span id="lbl-t2-tension" class="text-blue-700 font-bold">${s.tensionLevel === 0 ? 'Floja / Destensada (0 N)' : `Tirante (${s.tensionLevel} %)`}</span>
+                        </div>
+                        <input type="range" id="ctrl-t2-tension" min="0" max="100" step="5" value="${s.tensionLevel}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                            <span>0 % (Floja / Sin tensión)</span>
+                            <span>100 % (Muy tirante)</span>
+                        </div>
+                    </div>
+                    ${s.scenario === 'dog' ? `
+                        <div>
+                            <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                                <label for="ctrl-t2-angle">Inclinación de la correa</label>
+                                <span id="lbl-t2-angle" class="text-blue-700 font-bold">${s.angle} grado</span>
+                            </div>
+                            <input type="range" id="ctrl-t2-angle" min="10" max="65" step="1" value="${s.angle}" class="w-full">
+                        </div>
+                    ` : ''}
+                `;
+                document.getElementById('ctrl-t2-tension').addEventListener('input', (e) => {
+                    state.tab2.tensionLevel = parseFloat(e.target.value);
+                    document.getElementById('lbl-t2-tension').textContent = state.tab2.tensionLevel === 0 ? 'Floja / Destensada (0 N)' : `Tirante (${state.tab2.tensionLevel} %)`;
+                });
+                if (s.scenario === 'dog') {
+                    document.getElementById('ctrl-t2-angle').addEventListener('input', (e) => {
+                        state.tab2.angle = parseFloat(e.target.value);
+                        document.getElementById('lbl-t2-angle').textContent = `${state.tab2.angle} grado`;
+                    });
+                }
+            } else if (index === 3) {
+                const s = state.tab3;
+                container.innerHTML = `
+                    ${mutualToggleHTML}
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">1. Elige la superficie de contacto:</label>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="setTab3Surface('ice')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.surface === 'ice' ? 'bg-sky-600 text-white border-sky-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Hielo liso (muy poco roce)
+                            </button>
+                            <button onclick="setTab3Surface('ceramic')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.surface === 'ceramic' ? 'bg-slate-600 text-white border-slate-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Piso de cerámica
+                            </button>
+                            <button onclick="setTab3Surface('wood')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.surface === 'wood' ? 'bg-orange-600 text-white border-orange-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Madera
+                            </button>
+                            <button onclick="setTab3Surface('carpet')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.surface === 'carpet' ? 'bg-slate-800 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Alfombra rugosa (mucho roce)
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                            <label for="ctrl-t3-push">Intento de empuje / Tendencia a deslizar</label>
+                            <span id="lbl-t3-push" class="text-orange-600 font-bold">${s.onRamp ? (s.pushDirection > 0 ? 'Subir rampa (derecha +)' : s.pushDirection < 0 ? 'Bajar rampa (izquierda -)' : 'Tendencia a caer rampa abajo') : (s.pushDirection > 0 ? 'Hacia la derecha (+)' : s.pushDirection < 0 ? 'Hacia la izquierda (-)' : 'Sin empuje (0)')}</span>
+                        </div>
+                        <input type="range" id="ctrl-t3-push" min="-100" max="100" step="10" value="${s.pushDirection}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                            <span>${s.onRamp ? '&larr; Bajar rampa' : '&larr; Empujar izquierda'}</span>
+                            <span>${s.onRamp ? 'Solo apoyado' : 'Sin empujar'}</span>
+                            <span>${s.onRamp ? 'Subir rampa &rarr;' : 'Empujar derecha &rarr;'}</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-lg bg-orange-50 border border-orange-200">
+                        <label class="flex items-center justify-between cursor-pointer select-none">
+                            <span class="text-xs font-bold text-orange-950">Apoyar cajón en tabla inclinada rugosa</span>
+                            <input type="checkbox" id="ctrl-t3-ramp" ${s.onRamp ? 'checked' : ''} class="w-4 h-4 text-orange-600 rounded">
+                        </label>
+                    </div>
+                `;
+                document.getElementById('ctrl-t3-push').addEventListener('input', (e) => {
+                    state.tab3.pushDirection = parseFloat(e.target.value);
+                    const val = state.tab3.pushDirection;
+                    if (state.tab3.onRamp) {
+                        document.getElementById('lbl-t3-push').textContent = val > 0 ? 'Subir rampa (derecha +)' : val < 0 ? 'Bajar rampa (izquierda -)' : 'Tendencia a caer rampa abajo';
+                    } else {
+                        document.getElementById('lbl-t3-push').textContent = val > 0 ? 'Hacia la derecha (+)' : val < 0 ? 'Hacia la izquierda (-)' : 'Sin empuje (0)';
+                    }
+                });
+                document.getElementById('ctrl-t3-ramp').addEventListener('change', (e) => {
+                    state.tab3.onRamp = e.target.checked;
+                    if (state.tab3.onRamp) {
+                        state.tab3.pushDirection = 0;
+                    }
+                    buildControls(3);
+                });
+            }
+
+            const mutualCheckbox = document.getElementById('ctrl-mutual-toggle');
+            if (mutualCheckbox) {
+                mutualCheckbox.addEventListener('change', (e) => {
+                    state.showMutual = e.target.checked;
+                });
+            }
+            renderMath();
+        }
+
+        // Helpers de control
+        function setTab0Object(key) {
+            state.tab0.objectKey = key;
+            buildControls(0);
+        }
+        function setTab0Situation(sit) {
+            state.tab0.situation = sit;
+            state.tab0.animPhase = 0;
+            buildControls(0);
+        }
+        function triggerTab0Motion() {
+            state.tab0.moving = !state.tab0.moving;
+            buildControls(0);
+        }
+        function setTab1Scenario(scen) {
+            state.tab1.scenario = scen;
+            state.tab1.detached = false;
+            buildControls(1);
+        }
+        function setTab2Scenario(scen) {
+            state.tab2.scenario = scen;
+            buildControls(2);
+        }
+        function setTab3Surface(surf) {
+            state.tab3.surface = surf;
+            buildControls(3);
+        }
+
+        // ============================================================================
+        // CONSTRUCCIÓN DE INDAGACIÓN GUIADA Y PREGUNTAS DE COMPRENSIÓN
+        // ============================================================================
+        function buildPedagogy(index) {
+            const data = tabContent[index];
+            const inquiryEl = document.getElementById('inquiry-container');
+            inquiryEl.innerHTML = data.inquiry.map((step, i) => `
+                <div class="p-3.5 rounded-lg bg-blue-50/70 border border-blue-100 flex gap-3 items-start">
+                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center mt-0.5">
+                        ${i + 1}
+                    </span>
+                    <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">${step}</div>
+                </div>
+            `).join('');
+
+            const quizEl = document.getElementById('quiz-container');
+            quizEl.innerHTML = data.quiz.map((item, qIdx) => `
+                <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800">${item.q}</p>
+                    <div class="space-y-1.5">
+                        ${item.options.map((opt, oIdx) => `
+                            <label class="flex items-start gap-2 p-2 rounded-md bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs sm:text-sm text-slate-700 transition">
+                                <input type="radio" name="q-${index}-${qIdx}" value="${oIdx}" class="mt-1 text-blue-600">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="flex items-center justify-between pt-1">
+                        <button onclick="checkAnswer(${index}, ${qIdx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer shadow-sm">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="feedback-${index}-${qIdx}" class="hidden p-2.5 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+            `).join('');
+        }
+
+        function checkAnswer(tabIdx, qIdx) {
+            const selected = document.querySelector(`input[name="q-${tabIdx}-${qIdx}"]:checked`);
+            const fb = document.getElementById(`feedback-${tabIdx}-${qIdx}`);
+            const item = tabContent[tabIdx].quiz[qIdx];
+
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-900', 'border-emerald-300', 'bg-red-100', 'text-red-900', 'border-red-300', 'bg-amber-100', 'text-amber-900', 'border-amber-300');
+            fb.classList.add('border');
+
+            if (!selected) {
+                fb.classList.add('bg-amber-100', 'text-amber-900', 'border-amber-300');
+                fb.innerHTML = '<strong>Atención:</strong> Selecciona una de las opciones antes de comprobar.';
+                return;
+            }
+
+            const ans = parseInt(selected.value, 10);
+            if (ans === item.correct) {
+                fb.classList.add('bg-emerald-100', 'text-emerald-900', 'border-emerald-300');
+                fb.innerHTML = `<strong>¡Correcto!</strong> ${item.explanation}`;
+            } else {
+                fb.classList.add('bg-red-100', 'text-red-900', 'border-red-300');
+                fb.innerHTML = `<strong>Revisa tu análisis:</strong> ${item.explanation}`;
+            }
+            renderMath();
+        }
+
+        // ============================================================================
+        // UTILIDADES DE DIBUJO VECTORIAL Y CANVAS RESPONSIVO
+        // ============================================================================
+        function setupCanvasResolution(canvas) {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { ctx, w: rect.width, h: rect.height };
+        }
+
+        function drawGrid(ctx, w, h, step = 25) {
+            if (!document.getElementById('chk-grid').checked) return;
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for (let x = 0; x <= w; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y <= h; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawVector(ctx, x1, y1, dx, dy, color, label, valueText, agentText, options = {}) {
+            if (!document.getElementById('chk-vectors').checked) return;
+            const len = Math.hypot(dx, dy);
+            if (len < 4) return;
+
+            const isDashed = Boolean(options.dashed);
+            const labelSide = options.labelSide || null; // 'left' | 'right' | null
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = isDashed ? 2.2 : 2.5;
+            ctx.lineCap = 'round';
+
+            const x2 = x1 + dx;
+            const y2 = y1 + dy;
+            const angle = Math.atan2(dy, dx);
+            const headLen = 9.5;
+            const headAngle = Math.PI / 7; // Punta esbelta y afilada
+
+            // Línea principal (detenida ligeramente antes de la punta para no engrosar el vértice)
+            if (isDashed) ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2 - (headLen * 0.72) * Math.cos(angle), y2 - (headLen * 0.72) * Math.sin(angle));
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Punta de flecha esbelta y afilada
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - headAngle), y2 - headLen * Math.sin(angle - headAngle));
+            ctx.lineTo(x2 - (headLen * 0.78) * Math.cos(angle), y2 - (headLen * 0.78) * Math.sin(angle));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + headAngle), y2 - headLen * Math.sin(angle + headAngle));
+            ctx.closePath();
+            ctx.fill();
+
+            // Punto de aplicación circular bien definido
+            ctx.beginPath();
+            ctx.arc(x1, y1, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Etiqueta principal (Símbolo + Valor en N)
+            const showVals = document.getElementById('chk-values').checked;
+            const showAgent = document.getElementById('chk-agent').checked;
+
+            const mainText = showVals && valueText ? `${label} = ${valueText}` : label;
+            const subText = showAgent && agentText ? `(${agentText})` : '';
+
+            if (mainText) {
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                const m1 = ctx.measureText(mainText).width;
+                ctx.font = '600 10px Inter, sans-serif';
+                const m2 = subText ? ctx.measureText(subText).width : 0;
+                const boxW = Math.max(m1, m2) + 10;
+                const boxH = subText ? 28 : 17;
+
+                let goRight = dx >= 0;
+                if (labelSide === 'left') goRight = false;
+                if (labelSide === 'right') goRight = true;
+
+                let tx = x2 + (goRight ? 8 : -boxW - 8);
+                let ty = y2 + (dy >= 0 ? 4 : -boxH + 2);
+
+                tx = Math.max(6, Math.min(tx, ctx.canvas.clientWidth - boxW - 6));
+                ty = Math.max(6, Math.min(ty, ctx.canvas.clientHeight - boxH - 6));
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+                ctx.beginPath();
+                ctx.roundRect(tx, ty, boxW, boxH, 4);
+                ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1;
+                if (isDashed) ctx.setLineDash([3, 2]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = color;
+                ctx.font = 'bold 11.5px Inter, sans-serif';
+                ctx.fillText(mainText, tx + 5, ty + 12);
+
+                if (subText) {
+                    ctx.fillStyle = '#334155';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.fillText(subText, tx + 5, ty + 23.5);
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawRightAngleSymbol(ctx, vx, vy, ux, uy, nx, ny, size = 14, color = '#059669') {
+            if (!document.getElementById('chk-angle').checked) return;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            const p1x = vx + ux * size;
+            const p1y = vy + uy * size;
+            const p2x = p1x + nx * size;
+            const p2y = p1y + ny * size;
+            const p3x = vx + nx * size;
+            const p3y = vy + ny * size;
+
+            ctx.beginPath();
+            ctx.moveTo(p1x, p1y);
+            ctx.lineTo(p2x, p2y);
+            ctx.lineTo(p3x, p3y);
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.fillText('90°', p2x + 4, p2y - 3);
+            ctx.restore();
+        }
+
+        function updateReadoutCards(cards) {
+            const el = document.getElementById('live-readout');
+            el.innerHTML = cards.map(c => `
+                <div class="p-2 rounded-lg border ${c.bg} ${c.border}">
+                    <div class="text-[11px] font-semibold ${c.titleColor}">${c.title}</div>
+                    <div class="text-xs sm:text-sm font-extrabold ${c.valColor}">${c.val}</div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================================
+        // RENDERIZADO DE ESCENAS COTIDIANAS EN CANVAS 2D
+        // ============================================================================
+        function renderScene0(ctx, w, h, dt) {
+            const s = state.tab0;
+            const obj = everydayObjects[s.objectKey];
+            const P = obj.mass * G;
+
+            if (s.moving) {
+                s.animPhase += dt * 2.4;
+            }
+
+            drawGrid(ctx, w, h, 25);
+
+            // Representación de la superficie terrestre en la base cuando se muestra la interacción mutua
+            const earthY = h - 22;
+            if (state.showMutual) {
+                ctx.save();
+                ctx.fillStyle = '#dcfce7';
+                ctx.strokeStyle = '#15803d';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(w / 2, h + 18, w * 0.48, 40, 0, Math.PI, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            const cx = w / 2;
+            let objX = cx;
+            let objY = h * 0.44;
+
+            // Dibujar contexto según la situación elegida
+            if (s.situation === 'table') {
+                const tableY = h * 0.56;
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(w * 0.18, tableY, w * 0.64, 12);
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(w * 0.25, tableY + 12, 10, earthY - tableY - 12);
+                ctx.fillRect(w * 0.75 - 10, tableY + 12, 10, earthY - tableY - 12);
+                objY = tableY - 26;
+            } else if (s.situation === 'hanging') {
+                const ceilY = 26;
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(w * 0.2, ceilY - 8, w * 0.6, 8);
+                const swingX = s.moving ? Math.sin(s.animPhase) * 28 : 0;
+                objX = cx + swingX;
+                objY = h * 0.40;
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cx, ceilY);
+                ctx.lineTo(objX, objY - 24);
+                ctx.stroke();
+            } else if (s.situation === 'ramp') {
+                const rad = (22 * Math.PI) / 180;
+                const x1 = w * 0.2, x2 = w * 0.8, yBase = h * 0.64;
+                const rH = (x2 - x1) * Math.tan(rad);
+                ctx.fillStyle = '#cbd5e1';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x1, yBase);
+                ctx.lineTo(x2, yBase);
+                ctx.lineTo(x2, yBase - rH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                const slide = s.moving ? Math.sin(s.animPhase) * 40 : 0;
+                objX = cx + slide * Math.cos(rad);
+                objY = yBase - rH * 0.5 - slide * Math.sin(rad) - 24;
+            } else if (s.situation === 'air') {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.arc(w * 0.22, h * 0.22, 20, 0, Math.PI * 2);
+                ctx.arc(w * 0.27, h * 0.22, 26, 0, Math.PI * 2);
+                ctx.arc(w * 0.76, h * 0.28, 22, 0, Math.PI * 2);
+                ctx.fill();
+
+                const floatY = s.moving ? Math.sin(s.animPhase) * 38 : 0;
+                objY = h * 0.38 + floatY;
+            }
+
+            // Dibujar el objeto cotidiano seleccionado
+            ctx.save();
+            ctx.translate(objX, objY);
+            if (s.objectKey === 'thermos') {
+                ctx.fillStyle = obj.color;
+                ctx.strokeStyle = obj.border;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-14, -24, 28, 48, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(-10, -32, 20, 8);
+            } else if (s.objectKey === 'backpack') {
+                ctx.fillStyle = obj.color;
+                ctx.strokeStyle = obj.border;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-22, -26, 44, 52, 12);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fed7aa';
+                ctx.beginPath();
+                ctx.roundRect(-15, -2, 30, 22, 6);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = obj.color;
+                ctx.strokeStyle = obj.border;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-22, -16);
+                ctx.lineTo(22, -16);
+                ctx.lineTo(16, 26);
+                ctx.lineTo(-16, 26);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#16a34a';
+                ctx.beginPath();
+                ctx.ellipse(-8, -26, 10, 6, -0.4, 0, Math.PI * 2);
+                ctx.ellipse(8, -26, 10, 6, 0.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+
+            // Línea vertical de referencia punteada
+            if (document.getElementById('chk-angle').checked) {
+                ctx.save();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(objX, objY - 36);
+                ctx.lineTo(objX, earthY);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Vector Peso sobre el objeto (Tierra -> Objeto, vertical hacia abajo) - ROJO
+            const vecLen = P * 1.45;
+            drawVector(ctx, objX, objY, 0, vecLen, '#dc2626', 'P', `${P.toFixed(1)} N`, 'Tierra → Objeto', { labelSide: 'right' });
+
+            // Interacción mutua: Fuerza gravitatoria que el objeto ejerce sobre la Tierra (colineal, aplicada en la Tierra) - ROJO
+            if (state.showMutual) {
+                drawVector(ctx, objX, earthY + 6, 0, -vecLen, '#dc2626', "P'", `${P.toFixed(1)} N`, 'Objeto → Tierra', { dashed: true, labelSide: 'left' });
+            }
+
+            // Indicador inferior de suelo terrestre
+            ctx.fillStyle = state.showMutual ? '#14532d' : '#64748b';
+            ctx.font = 'bold 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Planeta Tierra (centro de atracción gravitatoria)', w / 2, h - 6);
+            ctx.textAlign = 'left';
+
+            if (state.showMutual) {
+                updateReadoutCards([
+                    { title: '1. Tierra sobre Objeto', val: `${P.toFixed(1)} N (abajo)`, bg: 'bg-red-50', border: 'border-red-200', titleColor: 'text-red-700', valColor: 'text-red-900' },
+                    { title: '2. Objeto sobre Tierra', val: `${P.toFixed(1)} N (arriba)`, bg: 'bg-red-50', border: 'border-red-200', titleColor: 'text-red-700', valColor: 'text-red-900' },
+                    { title: 'Cuerpos de aplicación', val: 'En cuerpos distintos', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                    { title: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                ]);
+            } else {
+                updateReadoutCards([
+                    { title: 'Agente (quien ejerce)', val: 'Planeta Tierra', bg: 'bg-red-50', border: 'border-red-200', titleColor: 'text-red-700', valColor: 'text-red-900' },
+                    { title: 'Receptor (quien recibe)', val: obj.name, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                    { title: 'Dirección y Sentido', val: 'Vertical, hacia abajo', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                    { title: 'Módulo del Peso', val: `${P.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                ]);
+            }
+        }
+
+        function renderScene1(ctx, w, h) {
+            const s = state.tab1;
+            const P = s.mass * G;
+            drawGrid(ctx, w, h, 25);
+
+            if (s.scenario === 'table') {
+                const tableY = h * 0.54;
+                const cx = w / 2;
+                const N = s.detached ? 0 : P;
+
+                // Mesa
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(w * 0.16, tableY, w * 0.68, 14);
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(w * 0.24, tableY + 14, 12, h - tableY - 14);
+                ctx.fillRect(w * 0.76 - 12, tableY + 14, 12, h - tableY - 14);
+
+                const gap = s.detached ? 38 : 0;
+                const bookBottomY = tableY - gap;
+                const bookW = 96, bookH = 34;
+
+                ctx.fillStyle = '#2563eb';
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - bookW / 2, bookBottomY - bookH, bookW, bookH, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Libro', cx, bookBottomY - bookH / 2 + 4);
+                ctx.textAlign = 'left';
+
+                if (!s.detached) {
+                    const ux = 1, uy = 0;
+                    const nx = 0, ny = -1;
+                    // Recta de acción colineal que atraviesa ambos cuerpos
+                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                        ctx.save();
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(cx, bookBottomY - bookH - 12);
+                        ctx.lineTo(cx, tableY + 34);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    drawRightAngleSymbol(ctx, cx, tableY, ux, uy, nx, ny, 13, '#16a34a');
+                    // Punto de aplicación desplazado al interior del libro (cuerpo 1) - VERDE
+                    drawVector(ctx, cx, bookBottomY - 12, nx * N * 2.5, ny * N * 2.5, '#16a34a', 'N', `${N.toFixed(1)} N`, 'Mesa → Libro', { labelSide: 'right' });
+
+                    if (state.showMutual) {
+                        // Punto de aplicación desplazado al interior de la mesa (cuerpo 2), sobre la misma recta - VERDE
+                        drawVector(ctx, cx, tableY + 8, -nx * N * 2.5, -ny * N * 2.5, '#16a34a', "N'", `${N.toFixed(1)} N`, 'Libro → Mesa', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Sin contacto con la mesa → Ambas fuerzas = 0 Newton', cx, tableY - 12);
+                    ctx.textAlign = 'left';
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: '1. Mesa sobre Libro', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (arriba)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: '2. Libro sobre Mesa', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (abajo)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: 'Cuerpos de aplicación', val: s.detached ? 'Sin contacto' : 'Libro y Mesa (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: s.detached ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien sostiene)', val: s.detached ? 'Ninguno (sin contacto)' : 'La Mesa', bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: 'Receptor', val: 'El Libro', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°), arriba', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo de la Normal', val: `${N.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else if (s.scenario === 'ramp') {
+                const rad = (s.angle * Math.PI) / 180;
+                const N = s.detached ? 0 : P * Math.cos(rad);
+
+                const x1 = w * 0.18, x2 = w * 0.84, yBase = h * 0.78;
+                const rampLen = x2 - x1;
+                const rampH = rampLen * Math.tan(rad);
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x1, yBase);
+                ctx.lineTo(x2, yBase);
+                ctx.lineTo(x2, yBase - rampH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                const slopeX = x1 + rampLen * 0.48;
+                const slopeY = yBase - rampH * 0.48;
+                const gap = s.detached ? 36 : 0;
+
+                const bookX = slopeX - gap * Math.sin(rad);
+                const bookY = slopeY - gap * Math.cos(rad);
+
+                ctx.save();
+                ctx.translate(bookX, bookY);
+                ctx.rotate(-rad);
+                ctx.fillStyle = '#2563eb';
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-42, -30, 84, 30, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Libro', 0, -11);
+                ctx.restore();
+
+                if (!s.detached) {
+                    const ux = Math.cos(rad), uy = -Math.sin(rad);
+                    const nx = -Math.sin(rad), ny = -Math.cos(rad);
+                    // Recta de acción colineal perpendicular a la tabla
+                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                        ctx.save();
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(slopeX + nx * 42, slopeY + ny * 42);
+                        ctx.lineTo(slopeX - nx * 42, slopeY - ny * 42);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    drawRightAngleSymbol(ctx, slopeX, slopeY, ux, uy, nx, ny, 13, '#16a34a');
+                    // Punto de aplicación en el cuerpo del libro (desplazado hacia afuera de la superficie) - VERDE
+                    drawVector(ctx, slopeX + nx * 12, slopeY + ny * 12, nx * N * 2.4, ny * N * 2.4, '#16a34a', 'N', `${N.toFixed(1)} N`, 'Tabla → Libro', { labelSide: 'left' });
+
+                    if (state.showMutual) {
+                        // Punto de aplicación en el cuerpo de la tabla (desplazado hacia el interior de la tabla), colineal - VERDE
+                        drawVector(ctx, slopeX - nx * 12, slopeY - ny * 12, -nx * N * 2.4, -ny * N * 2.4, '#16a34a', "N'", `${N.toFixed(1)} N`, 'Libro → Tabla', { dashed: true, labelSide: 'right' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.fillText('Sin contacto → Normal = 0 Newton', x1 + 20, yBase - rampH - 20);
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: '1. Tabla sobre Libro', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (90° fuera)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: '2. Libro sobre Tabla', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (90° hacia tabla)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: 'Cuerpos de aplicación', val: s.detached ? 'Sin contacto' : 'Libro y Tabla (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: s.detached ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien sostiene)', val: s.detached ? 'Ninguno (sin contacto)' : 'Tabla inclinada', bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: 'Receptor', val: 'El Libro', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°) a tabla', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo de la Normal', val: `${N.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else {
+                // CONTRA LA PARED VERTICAL
+                const wallX = w * 0.56;
+                const cy = h * 0.50;
+                const N = s.detached ? 0 : 25.0;
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(wallX, 20, 24, h - 40);
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(wallX, 20);
+                ctx.lineTo(wallX, h - 20);
+                ctx.stroke();
+
+                const gap = s.detached ? 42 : 0;
+                const bookRightX = wallX - gap;
+                const bookW = 30, bookH = 88;
+
+                ctx.fillStyle = '#2563eb';
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bookRightX - bookW, cy - bookH / 2, bookW, bookH, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.strokeStyle = '#ca8a04';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(bookRightX - bookW - 44, cy - 14, 44, 28, 8);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#713f12';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.fillText('Mano', bookRightX - bookW - 36, cy + 4);
+
+                if (!s.detached) {
+                    // Recta de acción horizontal colineal que atraviesa el libro y la pared
+                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                        ctx.save();
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(bookRightX - 42, cy);
+                        ctx.lineTo(wallX + 42, cy);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    drawRightAngleSymbol(ctx, wallX, cy, 0, -1, -1, 0, 13, '#16a34a');
+                    // Punto de aplicación en el libro (izquierda de la superficie de contacto) - VERDE
+                    drawVector(ctx, bookRightX - 12, cy, -N * 3.2, 0, '#16a34a', 'N', `${N.toFixed(1)} N`, 'Pared → Libro', { labelSide: 'left' });
+
+                    if (state.showMutual) {
+                        // Punto de aplicación en la pared (derecha de la superficie de contacto), exactamente colineal - VERDE
+                        drawVector(ctx, wallX + 12, cy, N * 3.2, 0, '#16a34a', "N'", `${N.toFixed(1)} N`, 'Libro → Pared', { dashed: true, labelSide: 'right' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Separado de la pared → Normal = 0 Newton', w * 0.42, cy + 72);
+                    ctx.textAlign = 'left';
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: '1. Pared sobre Libro', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (izquierda)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: '2. Libro sobre Pared', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (derecha)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: 'Cuerpos de aplicación', val: s.detached ? 'Sin contacto' : 'Libro y Pared (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: s.detached ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien frena)', val: s.detached ? 'Ninguno (sin contacto)' : 'Pared vertical', bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { title: 'Receptor', val: 'El Libro', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Horizontal, saliendo de pared', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo de la Normal', val: `${N.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+            }
+        }
+
+        function renderScene2(ctx, w, h) {
+            const s = state.tab2;
+            drawGrid(ctx, w, h, 25);
+            const isSlack = s.tensionLevel === 0;
+
+            if (s.scenario === 'pinata') {
+                const cx = w / 2;
+                const ceilY = 34;
+                const pinataY = h * 0.62;
+                const T = (s.tensionLevel / 100) * 45;
+
+                // Techo y gancho
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(w * 0.2, ceilY - 10, w * 0.6, 10);
+                ctx.beginPath();
+                ctx.arc(cx, ceilY + 2, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cuerda
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                ctx.moveTo(cx, ceilY + 2);
+                if (isSlack) {
+                    ctx.bezierCurveTo(cx - 45, ceilY + 55, cx + 45, pinataY - 65, cx, pinataY - 26);
+                } else {
+                    ctx.lineTo(cx, pinataY - 26);
+                }
+                ctx.stroke();
+
+                // Piñata
+                ctx.fillStyle = '#ec4899';
+                ctx.strokeStyle = '#9d174d';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, pinataY, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Piñata', cx, pinataY + 4);
+                ctx.textAlign = 'left';
+
+                if (!isSlack) {
+                    // Fuerza de Tensión - AZUL
+                    drawVector(ctx, cx, pinataY - 26, 0, -T * 1.7, '#2563eb', 'T', `${T.toFixed(1)} N`, 'Cuerda → Piñata', { labelSide: 'right' });
+
+                    if (state.showMutual) {
+                        drawVector(ctx, cx, ceilY + 2, 0, T * 1.7, '#2563eb', "T'", `${T.toFixed(1)} N`, 'Cuerda → Gancho', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Cuerda floja (destensada) → Tensión = 0 Newton', cx, pinataY + 50);
+                    ctx.textAlign = 'left';
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: '1. Cuerda sobre Piñata', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (arriba)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: '2. Cuerda sobre Gancho', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (abajo)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Cuerpos de aplicación', val: isSlack ? 'Cuerda floja' : 'Piñata y Gancho (extremos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: isSlack ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien tira)', val: isSlack ? 'Cuerda floja (no tira)' : 'La Cuerda', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Receptor', val: 'La Piñata', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Dirección y Sentido', val: isSlack ? 'No existe' : 'Vertical, hacia arriba', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo de la Tensión', val: `${T.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else if (s.scenario === 'dog') {
+                const floorY = h * 0.78;
+                const dogX = w * 0.28;
+                const dogY = floorY - 24;
+                const rad = (s.angle * Math.PI) / 180;
+                const ropeLen = 195;
+                const handX = dogX + ropeLen * Math.cos(rad);
+                const handY = dogY - ropeLen * Math.sin(rad);
+                const T = (s.tensionLevel / 100) * 60;
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, floorY, w, h - floorY);
+
+                // Perro
+                ctx.fillStyle = '#b45309';
+                ctx.beginPath();
+                ctx.roundRect(dogX - 34, dogY - 12, 46, 26, 8);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(dogX + 12, dogY - 16, 13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(dogX - 28, dogY + 12, 7, 12);
+                ctx.fillRect(dogX + 2, dogY + 12, 7, 12);
+
+                // Mano de la persona
+                ctx.fillStyle = '#fde047';
+                ctx.strokeStyle = '#ca8a04';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(handX, handY, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Correa
+                ctx.strokeStyle = '#1d4ed8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(dogX + 14, dogY - 8);
+                if (isSlack) {
+                    const midX = (dogX + handX) / 2;
+                    const midY = (dogY + handY) / 2 + 45;
+                    ctx.quadraticCurveTo(midX, midY, handX, handY);
+                } else {
+                    ctx.lineTo(handX, handY);
+                }
+                ctx.stroke();
+
+                if (!isSlack) {
+                    const vx = T * 1.4 * Math.cos(rad);
+                    const vy = -T * 1.4 * Math.sin(rad);
+                    // Fuerza de Tensión - AZUL
+                    drawVector(ctx, dogX + 14, dogY - 8, vx, vy, '#2563eb', 'T', `${T.toFixed(1)} N`, 'Correa → Collar', { labelSide: 'left' });
+
+                    if (state.showMutual) {
+                        drawVector(ctx, handX, handY, -vx, -vy, '#2563eb', "T'", `${T.toFixed(1)} N`, 'Correa → Mano', { dashed: true, labelSide: 'right' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.fillText('Correa floja → Tensión = 0 Newton', dogX, floorY + 24);
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: '1. Correa sobre Collar', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (hacia mano)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: '2. Correa sobre Mano', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (hacia perro)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Cuerpos de aplicación', val: isSlack ? 'Correa floja' : 'Collar y Mano (extremos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: isSlack ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien tira)', val: isSlack ? 'Correa floja' : 'La Correa', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Receptor', val: 'Collar del perro', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Dirección y Sentido', val: isSlack ? 'No existe' : `Línea de correa (${s.angle}°)`, bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo de la Tensión', val: `${T.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else {
+                // AUTO REMOLCANDO A OTRO CON LINGA
+                const floorY = h * 0.76;
+                const car1X = w * 0.22;
+                const car2X = w * 0.78;
+                const T = (s.tensionLevel / 100) * 400;
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillRect(0, floorY, w, h - floorY);
+
+                const drawCar = (x, color, label) => {
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.roundRect(x - 45, floorY - 34, 90, 24, 6);
+                    ctx.roundRect(x - 26, floorY - 52, 52, 20, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath();
+                    ctx.arc(x - 26, floorY - 8, 10, 0, Math.PI * 2);
+                    ctx.arc(x + 26, floorY - 8, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x, floorY - 18);
+                    ctx.textAlign = 'left';
+                };
+
+                drawCar(car1X, '#0284c7', 'Auto');
+                drawCar(car2X, '#475569', 'Camioneta');
+
+                const hook1X = car1X + 45;
+                const hook2X = car2X - 45;
+                const hookY = floorY - 20;
+
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 2.8;
+                ctx.beginPath();
+                ctx.moveTo(hook1X, hookY);
+                if (isSlack) {
+                    ctx.quadraticCurveTo((hook1X + hook2X) / 2, hookY + 34, hook2X, hookY);
+                } else {
+                    ctx.lineTo(hook2X, hookY);
+                }
+                ctx.stroke();
+
+                if (!isSlack) {
+                    const vLen = T * 0.22;
+                    // Recta de acción colineal a lo largo de la linga
+                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                        ctx.save();
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(hook1X - 24, hookY);
+                        ctx.lineTo(hook2X + 24, hookY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Punto de aplicación sobre el chasis del auto remolcado - AZUL
+                    drawVector(ctx, hook1X - 10, hookY, vLen, 0, '#2563eb', 'T', `${T.toFixed(0)} N`, 'Linga → Auto', { labelSide: 'right' });
+
+                    if (state.showMutual) {
+                        // Punto de aplicación sobre el chasis de la camioneta, exactamente colineal - AZUL
+                        drawVector(ctx, hook2X + 10, hookY, -vLen, 0, '#2563eb', "T'", `${T.toFixed(0)} N`, 'Linga → Camioneta', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Linga floja (no estirada) → Tensión = 0 Newton', w / 2, hookY - 24);
+                    ctx.textAlign = 'left';
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: '1. Linga sobre Auto', val: isSlack ? '0 N' : `${T.toFixed(0)} N (derecha)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: '2. Linga sobre Camioneta', val: isSlack ? '0 N' : `${T.toFixed(0)} N (izquierda)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Cuerpos de aplicación', val: isSlack ? 'Linga floja' : 'Auto y Camioneta', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: isSlack ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien tira)', val: isSlack ? 'Linga floja' : 'Linga de remolque', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { title: 'Receptor', val: 'Auto remolcado', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Dirección y Sentido', val: isSlack ? 'No existe' : 'Horizontal, hacia derecha', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo de la Tensión', val: `${T.toFixed(0)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+            }
+        }
+
+        function renderScene3(ctx, w, h) {
+            const s = state.tab3;
+            const surf = frictionSurfaces[s.surface];
+            drawGrid(ctx, w, h, 25);
+
+            // En la rampa: si pushDirection === 0, el cajón tiende naturalmente a caer rampa abajo (-60).
+            // Si pushDirection > 0, tiende a subir la rampa (+); si pushDirection < 0, tiende a bajar la rampa (-).
+            const effectivePush = s.onRamp
+                ? (s.pushDirection === 0 ? -60 : s.pushDirection)
+                : s.pushDirection;
+            const frMag = Math.abs(effectivePush) === 0 ? 0 : Math.round((Math.abs(effectivePush) / 100) * 120 * surf.factor);
+
+            if (!s.onRamp) {
+                const floorY = h * 0.66;
+                const cx = w * 0.45;
+                const boxW = 96, boxH = 62;
+
+                // Superficie
+                ctx.fillStyle = surf.color;
+                ctx.fillRect(0, floorY, w, h - floorY);
+                ctx.strokeStyle = surf.accent;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, floorY);
+                ctx.lineTo(w, floorY);
+                ctx.stroke();
+
+                // Cajón pesado
+                ctx.fillStyle = '#b45309';
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - boxW / 2, floorY - boxH, boxW, boxH, 5);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Cajón', cx, floorY - boxH / 2 + 4);
+                ctx.textAlign = 'left';
+
+                if (effectivePush !== 0) {
+                    const dir = Math.sign(effectivePush);
+                    // Recta de acción horizontal colineal paralela a la superficie de contacto
+                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                        ctx.save();
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.setLineDash([4, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 120, floorY);
+                        ctx.lineTo(cx + 120, floorY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Vector Rozamiento aplicado sobre el cajón (arriba de la línea de contacto) - NARANJA
+                    drawVector(ctx, cx, floorY - 12, -dir * frMag * 1.35, 0, '#ea580c', 'fr', `${frMag} N`, `${surf.name} → Cajón`, { labelSide: dir > 0 ? 'left' : 'right' });
+
+                    // Interacción mutua: Fuerza de rozamiento aplicada sobre el piso (debajo de la línea de contacto) - NARANJA
+                    if (state.showMutual) {
+                        drawVector(ctx, cx, floorY + 14, dir * frMag * 1.35, 0, '#ea580c', "fr'", `${frMag} N`, `Cajón → ${surf.name}`, { dashed: true, labelSide: dir > 0 ? 'right' : 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Sin intento de deslizamiento → Rozamiento = 0 Newton', cx, floorY - boxH - 18);
+                    ctx.textAlign = 'left';
+                }
+
+                // Vista lupa de rugosidades
+                drawMicroscopeZoom(ctx, w - 82, 64, 46, surf);
+
+                const dirCajonHoriz = effectivePush > 0 ? 'hacia izquierda' : effectivePush < 0 ? 'hacia derecha' : 'nulo';
+                const dirPisoHoriz = effectivePush > 0 ? 'hacia derecha' : effectivePush < 0 ? 'hacia izquierda' : 'nulo';
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: `1. ${surf.name} sobre Cajón`, val: frMag === 0 ? '0 N' : `${frMag} N (${dirCajonHoriz})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
+                        { title: `2. Cajón sobre ${surf.name}`, val: frMag === 0 ? '0 N' : `${frMag} N (${dirPisoHoriz})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
+                        { title: 'Cuerpos de aplicación', val: frMag === 0 ? 'Sin intento de roce' : 'Cajón y Piso (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: frMag === 0 ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien frena)', val: frMag === 0 ? 'Ninguno (sin empuje)' : surf.name, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
+                        { title: 'Receptor', val: 'El Cajón', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Dirección y Sentido', val: frMag === 0 ? 'No existe' : `Paralelo, ${dirCajonHoriz}`, bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo Rozamiento', val: `${frMag} Newton`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' }
+                    ]);
+                }
+
+            } else {
+                // CAJÓN APOYADO EN TABLA INCLINADA RUGOSA
+                const rad = (22 * Math.PI) / 180;
+                const x1 = w * 0.16, x2 = w * 0.82, yBase = h * 0.80;
+                const rampLen = x2 - x1;
+                const rampH = rampLen * Math.tan(rad);
+
+                ctx.fillStyle = surf.color;
+                ctx.strokeStyle = surf.accent;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(x1, yBase);
+                ctx.lineTo(x2, yBase);
+                ctx.lineTo(x2, yBase - rampH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                const slopeX = x1 + rampLen * 0.50;
+                const slopeY = yBase - rampH * 0.50;
+
+                ctx.save();
+                ctx.translate(slopeX, slopeY);
+                ctx.rotate(-rad);
+                ctx.fillStyle = '#b45309';
+                ctx.strokeStyle = '#451a03';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-38, -42, 76, 42, 4);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fef3c7';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Cajón', 0, -18);
+                ctx.restore();
+
+                // ux, uy: vector unitario rampa arriba (hacia la derecha y arriba)
+                const ux = Math.cos(rad), uy = -Math.sin(rad);
+                // nx, ny: vector unitario perpendicular saliendo de la rampa
+                const nx = -Math.sin(rad), ny = -Math.cos(rad);
+                // tendDir: +1 si tiende a subir la rampa (derecha), -1 si tiende a bajar la rampa (izquierda)
+                const tendDir = Math.sign(effectivePush);
+                // El rozamiento sobre el cajón es siempre OPUESTO a tendDir (-tendDir)
+                const frDir = -tendDir;
+
+                // Recta de acción colineal paralela a la tabla inclinada
+                if (state.showMutual && document.getElementById('chk-angle').checked) {
+                    ctx.save();
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(slopeX - ux * 110, slopeY - uy * 110);
+                    ctx.lineTo(slopeX + ux * 110, slopeY + uy * 110);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Rozamiento aplicado sobre el cajón (interior del cajón, sentido frDir) - NARANJA
+                drawVector(
+                    ctx,
+                    slopeX + nx * 12,
+                    slopeY + ny * 12,
+                    frDir * ux * frMag * 1.35,
+                    frDir * uy * frMag * 1.35,
+                    '#ea580c',
+                    'fr',
+                    `${frMag} N`,
+                    `${surf.name} → Cajón`,
+                    { labelSide: frDir > 0 ? 'right' : 'left' }
+                );
+
+                // Interacción mutua aplicada sobre la tabla inclinada (interior de la tabla, sentido opuesto -frDir) - NARANJA
+                if (state.showMutual) {
+                    drawVector(
+                        ctx,
+                        slopeX - nx * 14,
+                        slopeY - ny * 14,
+                        -frDir * ux * frMag * 1.35,
+                        -frDir * uy * frMag * 1.35,
+                        '#ea580c',
+                        "fr'",
+                        `${frMag} N`,
+                        `Cajón → ${surf.name}`,
+                        { dashed: true, labelSide: frDir > 0 ? 'left' : 'right' }
+                    );
+                }
+
+                drawMicroscopeZoom(ctx, w - 82, 64, 46, surf);
+
+                const dirCajonLabel = frDir > 0 ? 'rampa arriba' : 'rampa abajo';
+                const dirTablaLabel = frDir > 0 ? 'rampa abajo' : 'rampa arriba';
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { title: `1. ${surf.name} sobre Cajón`, val: `${frMag} N (${dirCajonLabel})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
+                        { title: `2. Cajón sobre ${surf.name}`, val: `${frMag} N (${dirTablaLabel})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
+                        { title: 'Cuerpos de aplicación', val: 'Cajón y Tabla (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { title: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { title: 'Agente (quien frena)', val: surf.name, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
+                        { title: 'Receptor', val: 'El Cajón', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Dirección y Sentido', val: `Paralelo, ${dirCajonLabel}`, bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
+                        { title: 'Módulo Rozamiento', val: `${frMag} Newton`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' }
+                    ]);
+                }
+            }
+        }
+
+        function drawMicroscopeZoom(ctx, cx, cy, r, surf) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#334155';
+            ctx.stroke();
+            ctx.clip();
+
+            // Dientes microscópicos superiores (cajón) e inferiores (piso)
+            const amp = surf.roughness * 0.45;
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.moveTo(cx - r, cy - r);
+            for (let x = cx - r; x <= cx + r; x += 10) {
+                const yOff = ((x / 10) % 2 === 0) ? amp : 2;
+                ctx.lineTo(x, cy - 2 + yOff);
+            }
+            ctx.lineTo(cx + r, cy - r);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = surf.accent;
+            ctx.beginPath();
+            ctx.moveTo(cx - r, cy + r);
+            for (let x = cx - r; x <= cx + r; x += 10) {
+                const yOff = ((x / 10) % 2 === 0) ? 2 : amp;
+                ctx.lineTo(x, cy + 4 - yOff);
+            }
+            ctx.lineTo(cx + r, cy + r);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 9.5px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Vista lupa', cx, cy - r + 14);
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // BUCLE PRINCIPAL DE ANIMACIÓN
+        // ============================================================================
+        function mainLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+            lastTimestamp = timestamp;
+
+            const simCanvas = document.getElementById('simCanvas');
+
+            if (simCanvas) {
+                const sim = setupCanvasResolution(simCanvas);
+                sim.ctx.clearRect(0, 0, sim.w, sim.h);
+
+                if (activeTab === 0) renderScene0(sim.ctx, sim.w, sim.h, dt);
+                else if (activeTab === 1) renderScene1(sim.ctx, sim.w, sim.h);
+                else if (activeTab === 2) renderScene2(sim.ctx, sim.w, sim.h);
+                else if (activeTab === 3) renderScene3(sim.ctx, sim.w, sim.h);
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('load', () => {
+            switchTab(0);
+            requestAnimationFrame(mainLoop);
+        });
+    </script>
+</body>
+</html>
