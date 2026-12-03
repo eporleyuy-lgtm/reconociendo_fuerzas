@@ -100,6 +100,10 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
                     4. Fuerza de Rozamiento
                 </button>
+                <button id="btn-tab-4" onclick="switchTab(4)" class="tab-inactive flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
+                    5. Fuerza Elástica
+                </button>
             </div>
         </nav>
     </header>
@@ -262,6 +266,12 @@
                 surface: 'wood',       // 'ice' | 'ceramic' | 'wood' | 'carpet'
                 pushDirection: 60,     // -100 (intenta mover a la izquierda) a +100 (intenta mover a la derecha), 0 = sin intento
                 onRamp: false          // opción de ver el cajón apoyado en una tabla inclinada rugosa sin deslizar
+            },
+            // Pestaña 4: Fuerza Elástica (La respuesta restauradora de los resortes)
+            tab4: {
+                scenario: 'horizontal', // 'horizontal' (resorte en mesa) | 'scale' (balanza de resorte / dinamómetro) | 'bumper' (amortiguador / paragolpes)
+                deformation: 50,        // -100 (comprimido) a +100 (estirado), 0 = longitud natural (sin deformar)
+                stiffness: 'medium'     // 'soft' | 'medium' | 'hard'
             }
         };
 
@@ -385,8 +395,8 @@
                 `,
                 inquiry: [
                     '<strong>Cuerda tirante vs. cuerda floja:</strong> Selecciona la situación <em>Auto remolcando a otro con linga</em>. Desliza el control de tirantez hasta $0\\%$ (cuando los autos se acercan y la cuerda queda floja/curva). ¿Qué ocurre con el vector Tensión cuando la cuerda no está estirada?',
-                    '<strong>Tracción mutua en ambos extremos de la cuerda:</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> en los tres escenarios (<em>Piñata colgando</em>, <em>Perro con correa</em> y <em>Auto remolcado</em>). Observa qué ocurre en el gancho del techo, en la mano de la persona o en la camioneta remolcadora: ¿hacia dónde tira la cuerda en cada extremo?',
-                    '<strong>Dirección de la Tensión:</strong> En <em>Perro con correa</em> con tirantez al $80\\%$, modifica el ángulo de la correa con el deslizador. Observa que ambas fuerzas de tracción siguen exactamente la misma línea de la correa pero en sentidos opuestos.'
+                    '<strong>Interacción mutua en la unión con la cuerda (Cuerda $\\leftrightarrow$ Objeto):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> en los tres escenarios (<em>Piñata colgando</em>, <em>Perro con correa</em> y <em>Auto remolcado</em>). Observa el punto de unión entre el cuerpo y la cuerda: mientras la cuerda tira del cuerpo ($\\vec{T}$), ¿qué fuerza ejerce el cuerpo sobre la cuerda ($\\vec{T}\'$) en ese mismo punto de contacto?',
+                    '<strong>Dirección de la Tensión:</strong> En <em>Perro con correa</em> con tirantez al $80\\%$, modifica el ángulo de la correa con el deslizador. Observa que ambas fuerzas de la interacción siguen exactamente la misma línea de la correa pero en sentidos opuestos.'
                 ],
                 quiz: [
                     {
@@ -400,14 +410,14 @@
                         explanation: 'Una cuerda o linga flexible solo transmite fuerza cuando está estirada (tirante). Si queda floja, deja de tirar y la Tensión es $0\\text{ Newton}$.'
                     },
                     {
-                        q: '2. Cuando paseas a un perro con una correa tirante que ejerce $42\\text{ Newton}$ sobre su collar hacia tu mano, ¿qué fuerza se siente simultáneamente en tu mano?',
+                        q: '2. Una correa tirante ejerce una Tensión de $42\\text{ Newton}$ hacia arriba y adelante sobre el collar de un perro. En esa misma interacción de contacto, ¿qué fuerza ejerce el collar del perro sobre la correa?',
                         options: [
-                            'La correa tira de tu mano con $42\\text{ Newton}$ a lo largo de la correa, en sentido hacia el perro.',
-                            'En tu mano no se siente ninguna fuerza.',
-                            'La correa empuja tu mano hacia arriba verticalmente.'
+                            'El collar tira de la correa con $42\\text{ Newton}$ a lo largo de la correa, en sentido opuesto (hacia abajo y atrás).',
+                            'El collar no ejerce ninguna fuerza sobre la correa.',
+                            'El collar empuja a la correa verticalmente hacia arriba.'
                         ],
                         correct: 0,
-                        explanation: 'Una cuerda o correa tensa transmite la tracción entre sus dos extremos: tira de ambos cuerpos conectados con igual módulo ($42\\text{ Newton}$) y sentidos opuestos a lo largo de la correa.'
+                        explanation: 'En el punto de contacto entre la correa y el collar, la interacción es mutua: mientras la correa tira del collar, el collar tira de la correa con igual módulo ($42\\text{ Newton}$) y sentido opuesto.'
                     },
                     {
                         q: '3. ¿Puede una cuerda de algodón o un hilo flexible empujar un libro sobre una mesa para alejarlo de ti?',
@@ -471,6 +481,57 @@
                         explanation: 'A nivel microscópico, ninguna superficie es perfectamente plana. Las crestas y valles de ambos materiales se traban al intentar deslizar uno sobre otro.'
                     }
                 ]
+            },
+
+            // PESTAÑA 4: FUERZA ELÁSTICA
+            {
+                title: 'Escena 5: Fuerza Elástica — La fuerza restauradora de los resortes',
+                badge: 'Interacción por contacto: Resorte ↔ Objeto',
+                theoryHTML: `
+                    <div class="text-sm text-slate-800 font-bold">
+                        Fuerza Elástica ($\\vec{F}_e$): Fuerza restauradora por deformación &nbsp;|&nbsp; Agente: <span class="text-purple-700">El resorte</span> &rarr; Receptor: <span class="text-slate-700">El cuerpo unido</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Cuando se estira o comprime un resorte respecto a su <strong>longitud natural</strong>, este ejerce una fuerza que busca <strong>recuperar su forma original</strong>: si lo estiras, tira hacia adentro; si lo comprimes, empuja hacia afuera. Si el resorte no está deformado, la Fuerza Elástica es $0\\text{ Newton}$.
+                    </p>
+                `,
+                inquiry: [
+                    '<strong>Estirar vs. Comprimir un resorte:</strong> En <em>Resorte en mesa</em>, lleva el deslizador de deformación a $+70\\%$ (estirado), luego a $0\\%$ (longitud natural) y finalmente a $-70\\%$ (comprimido). Observa la flecha violeta ($\\vec{F}_e$) sobre el bloque: ¿hacia dónde apunta en cada caso respecto a la posición natural marcada con línea punteada?',
+                    '<strong>Interacción mutua entre el Resorte y el Bloque (Resorte $\\leftrightarrow$ Bloque):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> mientras el resorte está estirado y luego comprimido. Observa el punto donde el resorte se une al bloque: mientras el resorte actúa sobre el bloque ($\\vec{F}_e$), ¿qué fuerza ejerce el bloque sobre el resorte ($\\vec{F}_e\'$)?',
+                    '<strong>Situaciones cotidianas y rigidez del resorte:</strong> Explora la <em>Balanza de resorte</em> y el <em>Amortiguador</em>. Prueba cambiar la dureza del resorte entre <em>Blando</em>, <em>Medio</em> y <em>Duro</em> para una misma deformación: ¿cómo cambia el módulo de la Fuerza Elástica?'
+                ],
+                quiz: [
+                    {
+                        q: '1. Si comprimes el resorte de un bolígrafo retráctil con tu dedo hacia la izquierda, ¿hacia dónde apunta la Fuerza Elástica que el resorte ejerce sobre tu dedo?',
+                        options: [
+                            'Hacia la izquierda, acompañando la compresión.',
+                            'Hacia la derecha, oponiéndose a la compresión para intentar recuperar su longitud natural.',
+                            'Vale $0\\text{ Newton}$ mientras lo mantengas quieto.'
+                        ],
+                        correct: 1,
+                        explanation: 'La Fuerza Elástica es restauradora: siempre apunta en sentido opuesto a la deformación producida. Al comprimir el resorte hacia la izquierda, este empuja hacia la derecha.'
+                    },
+                    {
+                        q: '2. ¿Cuánto vale la Fuerza Elástica cuando un resorte se encuentra en su longitud natural (sin estirar ni comprimir)?',
+                        options: [
+                            'Vale $0\\text{ Newton}$, porque solo aparece cuando el resorte está deformado.',
+                            'Tiene su valor máximo.',
+                            'Apunta siempre verticalmente hacia abajo.'
+                        ],
+                        correct: 0,
+                        explanation: 'Un resorte en equilibrio en su longitud natural no está deformado y, por lo tanto, no tira ni empuja de los cuerpos unidos a sus extremos ($0\\text{ Newton}$).'
+                    },
+                    {
+                        q: '3. Al colgar una bolsa de frutas de una balanza de resorte, el resorte se estira y ejerce una Fuerza Elástica de $35\\text{ Newton}$ hacia arriba sobre la bolsa. En esa misma interacción, ¿qué fuerza ejerce la bolsa sobre el resorte?',
+                        options: [
+                            'No ejerce fuerza sobre el resorte.',
+                            'Ejerce una fuerza de $35\\text{ Newton}$ hacia abajo aplicada en el extremo del resorte.',
+                            'Ejerce $35\\text{ Newton}$ hacia arriba sobre el resorte.'
+                        ],
+                        correct: 1,
+                        explanation: 'La interacción ocurre en el gancho donde se unen la bolsa y el resorte: mientras el resorte tira de la bolsa hacia arriba con $35\\text{ Newton}$, la bolsa tira del resorte hacia abajo con $35\\text{ Newton}$.'
+                    }
+                ]
             }
         ];
 
@@ -491,7 +552,7 @@
 
         function switchTab(index) {
             activeTab = index;
-            for (let i = 0; i < 4; i++) {
+            for (let i = 0; i < 5; i++) {
                 const btn = document.getElementById(`btn-tab-${i}`);
                 if (btn) {
                     btn.className = i === index
@@ -716,6 +777,65 @@
                     }
                     buildControls(3);
                 });
+            } else if (index === 4) {
+                const s = state.tab4;
+                const defLabel = s.deformation > 0
+                    ? `Estirado (+${s.deformation} %)`
+                    : s.deformation < 0
+                        ? `Comprimido (${s.deformation} %)`
+                        : 'Longitud natural (0 %)';
+                container.innerHTML = `
+                    ${mutualToggleHTML}
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">1. Elige la situación cotidiana con resorte:</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setTab4Scenario('horizontal')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.scenario === 'horizontal' ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Resorte en mesa
+                            </button>
+                            <button onclick="setTab4Scenario('scale')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.scenario === 'scale' ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Balanza de resorte
+                            </button>
+                            <button onclick="setTab4Scenario('bumper')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.scenario === 'bumper' ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Amortiguador
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                            <label for="ctrl-t4-def">Deformación del resorte</label>
+                            <span id="lbl-t4-def" class="text-purple-700 font-bold">${defLabel}</span>
+                        </div>
+                        <input type="range" id="ctrl-t4-def" min="${s.scenario === 'horizontal' ? -100 : (s.scenario === 'scale' ? 0 : -100)}" max="${s.scenario === 'bumper' ? 0 : 100}" step="5" value="${s.deformation}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                            <span>${s.scenario === 'scale' ? '0 % (Sin carga)' : '&larr; Comprimido'}</span>
+                            <span>${s.scenario === 'horizontal' ? 'Natural (0 %)' : ''}</span>
+                            <span>${s.scenario === 'bumper' ? 'Natural (0 %)' : 'Estirado &rarr;'}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">2. Rigidez (dureza) del resorte:</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setTab4Stiffness('soft')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.stiffness === 'soft' ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Blando
+                            </button>
+                            <button onclick="setTab4Stiffness('medium')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.stiffness === 'medium' ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Medio
+                            </button>
+                            <button onclick="setTab4Stiffness('hard')" class="py-2 px-2 rounded-lg text-xs font-bold border transition cursor-pointer ${s.stiffness === 'hard' ? 'bg-purple-600 text-white border-purple-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Duro
+                            </button>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('ctrl-t4-def').addEventListener('input', (e) => {
+                    state.tab4.deformation = parseFloat(e.target.value);
+                    const val = state.tab4.deformation;
+                    document.getElementById('lbl-t4-def').textContent = val > 0
+                        ? `Estirado (+${val} %)`
+                        : val < 0
+                            ? `Comprimido (${val} %)`
+                            : 'Longitud natural (0 %)';
+                });
             }
 
             const mutualCheckbox = document.getElementById('ctrl-mutual-toggle');
@@ -725,6 +845,41 @@
                 });
             }
             renderMath();
+        }
+
+        function buildPedagogy(index) {
+            const data = tabContent[index];
+
+            // 1. Actividades de indagación guiada
+            const inquiryContainer = document.getElementById('inquiry-container');
+            inquiryContainer.innerHTML = data.inquiry.map((step, i) => `
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+                    <div>${step}</div>
+                </div>
+            `).join('');
+
+            // 2. Preguntas de comprensión
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = data.quiz.map((item, qIdx) => `
+                <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
+                    <p class="text-xs sm:text-sm font-bold text-slate-800">${item.q}</p>
+                    <div class="space-y-1.5">
+                        ${item.options.map((opt, optIdx) => `
+                            <label class="flex items-start gap-2 p-2 rounded-md bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs sm:text-sm text-slate-700 transition">
+                                <input type="radio" name="q-${index}-${qIdx}" value="${optIdx}" class="mt-0.5 text-blue-600 focus:ring-blue-500">
+                                <span>${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="pt-1 flex items-center justify-between gap-2">
+                        <button onclick="checkAnswer(${index}, ${qIdx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer shadow-xs">
+                            Comprobar
+                        </button>
+                    </div>
+                    <div id="feedback-${index}-${qIdx}" class="hidden p-2.5 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+            `).join('');
         }
 
         // Helpers de control
@@ -754,42 +909,16 @@
             state.tab3.surface = surf;
             buildControls(3);
         }
-
-        // ============================================================================
-        // CONSTRUCCIÓN DE INDAGACIÓN GUIADA Y PREGUNTAS DE COMPRENSIÓN
-        // ============================================================================
-        function buildPedagogy(index) {
-            const data = tabContent[index];
-            const inquiryEl = document.getElementById('inquiry-container');
-            inquiryEl.innerHTML = data.inquiry.map((step, i) => `
-                <div class="p-3.5 rounded-lg bg-blue-50/70 border border-blue-100 flex gap-3 items-start">
-                    <span class="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center mt-0.5">
-                        ${i + 1}
-                    </span>
-                    <div class="text-xs sm:text-sm text-slate-700 leading-relaxed">${step}</div>
-                </div>
-            `).join('');
-
-            const quizEl = document.getElementById('quiz-container');
-            quizEl.innerHTML = data.quiz.map((item, qIdx) => `
-                <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2.5">
-                    <p class="text-xs sm:text-sm font-bold text-slate-800">${item.q}</p>
-                    <div class="space-y-1.5">
-                        ${item.options.map((opt, oIdx) => `
-                            <label class="flex items-start gap-2 p-2 rounded-md bg-white border border-slate-200 hover:border-blue-400 cursor-pointer text-xs sm:text-sm text-slate-700 transition">
-                                <input type="radio" name="q-${index}-${qIdx}" value="${oIdx}" class="mt-1 text-blue-600">
-                                <span>${opt}</span>
-                            </label>
-                        `).join('')}
-                    </div>
-                    <div class="flex items-center justify-between pt-1">
-                        <button onclick="checkAnswer(${index}, ${qIdx})" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer shadow-sm">
-                            Comprobar
-                        </button>
-                    </div>
-                    <div id="feedback-${index}-${qIdx}" class="hidden p-2.5 rounded-lg text-xs leading-relaxed"></div>
-                </div>
-            `).join('');
+        function setTab4Scenario(scen) {
+            state.tab4.scenario = scen;
+            if (scen === 'scale' && state.tab4.deformation < 0) state.tab4.deformation = 55;
+            if (scen === 'bumper' && state.tab4.deformation > 0) state.tab4.deformation = -60;
+            if (scen === 'horizontal' && state.tab4.deformation === 0) state.tab4.deformation = 50;
+            buildControls(4);
+        }
+        function setTab4Stiffness(stiff) {
+            state.tab4.stiffness = stiff;
+            buildControls(4);
         }
 
         function checkAnswer(tabIdx, qIdx) {
@@ -1011,18 +1140,62 @@
             ctx.restore();
         }
 
+        // Helper para dibujar resortes helicoidales realistas entre (x1, y1) y (x2, y2)
+        function drawSpring(ctx, x1, y1, x2, y2, coils = 10, amplitude = 11, strokeWidth = 2.6, color = '#94a3b8') {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 6) return;
+
+            const angle = Math.atan2(dy, dx);
+            const lead = Math.min(14, len * 0.14);
+            const bodyLen = len - 2 * lead;
+
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(angle);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = strokeWidth;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(lead, 0);
+
+            const steps = coils * 2;
+            for (let i = 1; i < steps; i++) {
+                const px = lead + (bodyLen * i) / steps;
+                const py = (i % 2 === 1 ? -1 : 1) * amplitude;
+                ctx.lineTo(px, py);
+            }
+            ctx.lineTo(len - lead, 0);
+            ctx.lineTo(len, 0);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         function updateReadoutCards(cards) {
             const container = document.getElementById('live-readout');
+            const signature = cards.map(c => c.label + c.val).join('|');
+            if (container.dataset.sig === signature) return;
+            container.dataset.sig = signature;
             container.innerHTML = cards.map(c => `
                 <div class="p-2 rounded-lg border ${c.bg}">
                     <div class="text-[11px] font-semibold ${c.labelColor}">${c.label}</div>
                     <div class="text-xs sm:text-sm font-extrabold ${c.valColor} mt-0.5">${c.val}</div>
                 </div>
             `).join('');
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(container, {
+                    delimiters: [{ left: '$', right: '$', display: false }],
+                    throwOnError: false
+                });
+            }
         }
 
         // ============================================================================
-        // RENDERIZADO DE LAS 4 ESCENAS COTIDIANAS
+        // RENDERIZADO DE LAS 5 ESCENAS COTIDIANAS
         // ============================================================================
 
         // ESCENA 0: FUERZA PESO (LA ATRACCIÓN DE LA TIERRA)
@@ -1152,17 +1325,17 @@
 
             if (state.showMutual) {
                 updateReadoutCards([
-                    { label: '1. Tierra sobre Objeto', val: `${P.toFixed(1)} N (hacia abajo)`, bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
-                    { label: '2. Objeto sobre Tierra', val: `${P.toFixed(1)} N (hacia arriba)`, bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
+                    { label: '1. Tierra sobre Objeto ($\\vec{P}$)', val: `${P.toFixed(1)} N (hacia abajo)`, bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
+                    { label: '2. Objeto sobre Tierra ($\\vec{P}\'$)', val: `${P.toFixed(1)} N (hacia arriba)`, bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
                     { label: 'Cuerpos de aplicación', val: 'Objeto y Tierra (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                     { label: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                 ]);
             } else {
                 updateReadoutCards([
                     { label: 'Agente (quien ejerce)', val: 'La Tierra', bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
-                    { label: 'Receptor (quien recibe)', val: obj.name, bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                    { label: 'Receptor (quien recibe $\\vec{P}$)', val: obj.name, bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
                     { label: 'Dirección y Sentido', val: 'Vertical hacia abajo', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                    { label: 'Módulo del Peso', val: `${P.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    { label: 'Módulo de $\\vec{P}$', val: `${P.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                 ]);
             }
         }
@@ -1230,17 +1403,17 @@
                 const nVal = s.detached ? 0 : P;
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: '1. Mesa sobre Libro', val: s.detached ? '0 N (sin contacto)' : `${nVal.toFixed(1)} N (90° arriba)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { label: '2. Libro sobre Mesa', val: s.detached ? '0 N (sin contacto)' : `${nVal.toFixed(1)} N (90° abajo)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '1. Mesa sobre Libro ($\\vec{N}$)', val: s.detached ? '0 N (sin contacto)' : `${nVal.toFixed(1)} N (90° arriba)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '2. Libro sobre Mesa ($\\vec{N}\'$)', val: s.detached ? '0 N (sin contacto)' : `${nVal.toFixed(1)} N (90° abajo)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
                         { label: 'Cuerpos de aplicación', val: 'Libro y Mesa (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: s.detached ? 'Nulos' : 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: s.detached ? 'Ninguno (sin contacto)' : 'La mesa horizontal', bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { label: 'Receptor (quien recibe)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe $\\vec{N}$)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
                         { label: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°) hacia arriba', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo de la Normal', val: `${nVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{N}$', val: `${nVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
@@ -1325,17 +1498,17 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: '1. Tabla sobre Libro', val: s.detached ? '0 N' : `${nMag.toFixed(1)} N (90° afuera)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { label: '2. Libro sobre Tabla', val: s.detached ? '0 N' : `${nMag.toFixed(1)} N (90° adentro)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '1. Tabla sobre Libro ($\\vec{N}$)', val: s.detached ? '0 N' : `${nMag.toFixed(1)} N (90° afuera)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '2. Libro sobre Tabla ($\\vec{N}\'$)', val: s.detached ? '0 N' : `${nMag.toFixed(1)} N (90° adentro)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
                         { label: 'Cuerpos de aplicación', val: 'Libro y Tabla (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: s.detached ? 'Nulos' : 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: s.detached ? 'Ninguno (sin contacto)' : `Tabla (${s.angle}°)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { label: 'Receptor (quien recibe)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe $\\vec{N}$)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
                         { label: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°) a la tabla', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo de la Normal', val: `${nMag.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{N}$', val: `${nMag.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
@@ -1407,17 +1580,17 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: '1. Pared sobre Libro', val: s.detached ? '0 N' : `${nVal.toFixed(1)} N (derecha)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { label: '2. Libro sobre Pared', val: s.detached ? '0 N' : `${nVal.toFixed(1)} N (izquierda)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '1. Pared sobre Libro ($\\vec{N}$)', val: s.detached ? '0 N' : `${nVal.toFixed(1)} N (derecha)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '2. Libro sobre Pared ($\\vec{N}\'$)', val: s.detached ? '0 N' : `${nVal.toFixed(1)} N (izquierda)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
                         { label: 'Cuerpos de aplicación', val: 'Libro y Pared (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: s.detached ? 'Nulos' : 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: s.detached ? 'Ninguno (sin contacto)' : 'La pared vertical', bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { label: 'Receptor (quien recibe)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe $\\vec{N}$)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
                         { label: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Horizontal (90° a la pared)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo de la Normal', val: `${nVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{N}$', val: `${nVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
             }
@@ -1432,15 +1605,15 @@
                 const tVal = isTaut ? 15 + (s.tensionLevel / 100) * 45 : 0;
                 const cx = w * 0.5;
                 const ceilY = 24;
-                const ballY = isTaut ? h * 0.56 : h * 0.42;
+                const ballY = isTaut ? h * 0.68 : h * 0.48;
 
                 // Techo
                 ctx.fillStyle = '#334155';
                 ctx.fillRect(w * 0.25, 0, w * 0.5, ceilY);
 
-                // Cuerda en gris oscuro neutro para que resalte el vector Tensión azul
-                ctx.strokeStyle = isTaut ? '#475569' : '#94a3b8';
-                ctx.lineWidth = 2.5;
+                // Cuerda en tono soga cálido (#d97706) para que resalte el vector Tensión azul (#2563eb)
+                ctx.strokeStyle = isTaut ? '#d97706' : '#cbd5e1';
+                ctx.lineWidth = 2.6;
                 ctx.beginPath();
                 ctx.moveTo(cx, ceilY);
                 if (isTaut) {
@@ -1465,12 +1638,25 @@
                 ctx.fillText('Piñata', cx, ballY + 4);
 
                 if (isTaut) {
-                    const tLen = Math.max(40, tVal * 1.4);
-                    // Tensión sobre la piñata (Cuerda -> Piñata, vertical hacia arriba) - AZUL
-                    drawVector(ctx, cx, ballY - 26, 0, -tLen, '#2563eb', 'T', '', '', { labelSide: 'right' });
-                    // Interacción mutua: Tracción de la cuerda sobre el gancho del techo (vertical hacia abajo) - AZUL
+                    const tLen = Math.max(36, Math.min(54, tVal * 0.90));
+                    // Punto de aplicación de T' bien arriba en la cuerda para que las puntas de T y T' nunca se toquen
+                    const ropePointY = ceilY + 26;
                     if (state.showMutual) {
-                        drawVector(ctx, cx, ceilY, 0, tLen, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'left' });
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, ropePointY);
+                        ctx.lineTo(cx, ballY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Tensión sobre la piñata (Cuerda -> Piñata, aplicada en la piñata) - AZUL
+                    drawVector(ctx, cx, ballY, 0, -tLen, '#2563eb', 'T', '', '', { labelSide: 'right' });
+                    // Interacción mutua: Fuerza de la piñata sobre la cuerda (aplicada arriba en la cuerda, separada de T) - AZUL
+                    if (state.showMutual) {
+                        drawVector(ctx, cx, ropePointY, 0, tLen, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'left' });
                     }
                 } else {
                     ctx.fillStyle = '#dc2626';
@@ -1480,17 +1666,17 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: '1. Cuerda sobre Piñata', val: isTaut ? `${tVal.toFixed(1)} N (arriba)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: '2. Cuerda sobre Techo', val: isTaut ? `${tVal.toFixed(1)} N (abajo)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: 'Cuerpos de aplicación', val: 'Piñata y Techo (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: '1. Cuerda sobre Piñata ($\\vec{T}$)', val: isTaut ? `${tVal.toFixed(1)} N (arriba)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: '2. Piñata sobre Cuerda ($\\vec{T}\'$)', val: isTaut ? `${tVal.toFixed(1)} N (abajo)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Piñata y Cuerda (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: isTaut ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: isTaut ? 'La cuerda tirante' : 'Cuerda floja (no tira)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: 'Receptor (quien recibe)', val: 'La piñata', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
+                        { label: 'Receptor (quien recibe $\\vec{T}$)', val: 'La piñata', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
                         { label: 'Dirección y Sentido', val: isTaut ? 'Vertical hacia arriba (por la cuerda)' : 'Sin fuerza (0 N)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo de la Tensión', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{T}$', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
@@ -1535,9 +1721,9 @@
                 ctx.textAlign = 'left';
                 ctx.fillText('Mano', handX + 14, handY + 4);
 
-                // Correa en gris oscuro neutro para que resalte el vector Tensión azul
-                ctx.strokeStyle = isTaut ? '#475569' : '#94a3b8';
-                ctx.lineWidth = 2.5;
+                // Correa en tono cuero/ámbar cálido (#d97706) para que resalte el vector Tensión azul (#2563eb)
+                ctx.strokeStyle = isTaut ? '#d97706' : '#cbd5e1';
+                ctx.lineWidth = 2.6;
                 ctx.beginPath();
                 ctx.moveTo(collarX + 2, collarY);
                 if (isTaut) {
@@ -1548,12 +1734,28 @@
                 ctx.stroke();
 
                 if (isTaut) {
-                    const vecLen = Math.max(40, tVal * 1.3);
-                    // Tensión sobre el perro (Correa -> Collar, hacia la mano) - AZUL
-                    drawVector(ctx, collarX + 2, collarY, Math.cos(rad) * vecLen, -Math.sin(rad) * vecLen, '#2563eb', 'T', '', '', { labelSide: 'above' });
-                    // Interacción mutua: Tracción de la correa sobre la mano (hacia el perro) - AZUL
+                    const vecLen = Math.max(36, Math.min(54, tVal * 0.90));
+                    const ux = Math.cos(rad);
+                    const uy = -Math.sin(rad);
+                    // Punto sobre la correa cerca de la mano para que T y T' queden totalmente separados sobre la correa
+                    const leashAttachX = collarX + ux * (vecLen * 2 + 18);
+                    const leashAttachY = collarY + uy * (vecLen * 2 + 18);
                     if (state.showMutual) {
-                        drawVector(ctx, handX, handY, -Math.cos(rad) * vecLen, Math.sin(rad) * vecLen, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'below' });
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(collarX, collarY);
+                        ctx.lineTo(leashAttachX, leashAttachY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Tensión sobre el perro (Correa -> Perro, aplicada en el collar del perro) - AZUL
+                    drawVector(ctx, collarX, collarY, ux * vecLen, uy * vecLen, '#2563eb', 'T', '', '', { labelSide: 'above' });
+                    // Interacción mutua: Fuerza del perro sobre la correa (aplicada claramente sobre la correa, sin tocar T) - AZUL
+                    if (state.showMutual) {
+                        drawVector(ctx, leashAttachX, leashAttachY, -ux * vecLen, -uy * vecLen, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
                     ctx.fillStyle = '#dc2626';
@@ -1564,17 +1766,17 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: '1. Correa sobre Perro', val: isTaut ? `${tVal.toFixed(1)} N (${s.angle}° arriba)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: '2. Correa sobre Mano', val: isTaut ? `${tVal.toFixed(1)} N (${s.angle}° abajo)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: 'Cuerpos de aplicación', val: 'Perro y Mano (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: '1. Correa sobre Perro ($\\vec{T}$)', val: isTaut ? `${tVal.toFixed(1)} N (${s.angle}° arriba)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: '2. Perro sobre Correa ($\\vec{T}\'$)', val: isTaut ? `${tVal.toFixed(1)} N (${s.angle}° abajo)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Perro y Correa (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: isTaut ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: isTaut ? 'La correa tirante' : 'Correa floja (no tira)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: 'Receptor (quien recibe)', val: 'Collar del perro', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
+                        { label: 'Receptor (quien recibe $\\vec{T}$)', val: 'Collar del perro', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
                         { label: 'Dirección y Sentido', val: isTaut ? `A lo largo de la correa (${s.angle}°)` : 'Sin fuerza (0 N)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo de la Tensión', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{T}$', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
@@ -1611,11 +1813,11 @@
                 ctx.arc(car2X + 34, groundY - 10, 10, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Linga / cuerda de remolque en gris oscuro neutro para que resalte el vector Tensión azul
+                // Linga / cuerda de remolque en tono soga cálido (#d97706) para que resalte el vector Tensión azul (#2563eb)
                 const p1x = car1X + 40;
                 const p2x = car2X - 40;
-                ctx.strokeStyle = isTaut ? '#475569' : '#94a3b8';
-                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = isTaut ? '#d97706' : '#cbd5e1';
+                ctx.lineWidth = 2.6;
                 ctx.beginPath();
                 ctx.moveTo(p1x, hookY);
                 if (isTaut) {
@@ -1626,12 +1828,26 @@
                 ctx.stroke();
 
                 if (isTaut) {
-                    const vecLen = Math.max(40, tVal * 1.1);
-                    // Tensión sobre el auto remolcado (Linga -> Auto rojo, hacia la derecha) - AZUL
-                    drawVector(ctx, p1x, hookY, vecLen, 0, '#2563eb', 'T', '', '', { labelSide: 'above' });
-                    // Interacción mutua: Tracción de la linga sobre la camioneta (hacia la izquierda) - AZUL
+                    const vecLen = Math.max(34, Math.min(50, tVal * 0.62));
+                    const carAppX = p1x - 16;  // Aplicada en el auto rojo
+                    // Aplicada bien adelante sobre la linga para que T y T' no se toquen
+                    const ropeAppX = Math.min(p2x - 8, carAppX + vecLen * 2 + 14);
                     if (state.showMutual) {
-                        drawVector(ctx, p2x, hookY, -vecLen, 0, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'below' });
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(carAppX, hookY);
+                        ctx.lineTo(ropeAppX, hookY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Tensión sobre el auto remolcado (Linga -> Auto rojo, aplicada en el auto rojo) - AZUL
+                    drawVector(ctx, carAppX, hookY, vecLen, 0, '#2563eb', 'T', '', '', { labelSide: 'above' });
+                    // Interacción mutua: Fuerza del auto rojo sobre la linga (aplicada sobre la linga, separada de T) - AZUL
+                    if (state.showMutual) {
+                        drawVector(ctx, ropeAppX, hookY, -vecLen, 0, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
                     ctx.fillStyle = '#fca5a5';
@@ -1642,17 +1858,17 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: '1. Linga sobre Auto rojo', val: isTaut ? `${tVal.toFixed(1)} N (derecha)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: '2. Linga sobre Camioneta', val: isTaut ? `${tVal.toFixed(1)} N (izquierda)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: 'Cuerpos de aplicación', val: 'Auto y Camioneta (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: '1. Linga sobre Auto rojo ($\\vec{T}$)', val: isTaut ? `${tVal.toFixed(1)} N (derecha)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: '2. Auto rojo sobre Linga ($\\vec{T}\'$)', val: isTaut ? `${tVal.toFixed(1)} N (izquierda)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Auto y Linga (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: isTaut ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: isTaut ? 'La linga tirante' : 'Linga floja (no tira)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { label: 'Receptor (quien recibe)', val: 'Auto remolcado', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
+                        { label: 'Receptor (quien recibe $\\vec{T}$)', val: 'Auto remolcado', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
                         { label: 'Dirección y Sentido', val: isTaut ? 'Horizontal hacia adelante' : 'Sin fuerza (0 N)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo de la Tensión', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{T}$', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
             }
@@ -1685,43 +1901,43 @@
                 }
                 ctx.stroke();
 
-                // Cajón en tono madera claro para que resalte con total nitidez el vector Rozamiento naranja
+                // Cajón de madera apoyado (tono madera suave para contrastar con vectores naranja)
                 ctx.fillStyle = '#e5c494';
                 ctx.strokeStyle = '#92400e';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(boxX - boxW / 2, boxY - boxH / 2, boxW, boxH, 6);
+                ctx.roundRect(boxX - boxW / 2, floorY - boxH, boxW, boxH, 6);
                 ctx.fill();
                 ctx.stroke();
 
                 ctx.fillStyle = '#451a03';
                 ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Cajón', boxX, boxY - 6);
+                ctx.fillText('Cajón', boxX, boxY + 4);
 
                 if (effectivePush !== 0) {
-                    const dir = effectivePush > 0 ? 1 : -1;
-                    // Indicador tenue de tendencia a deslizar
+                    const pushSign = effectivePush > 0 ? 1 : -1;
+                    // Indicador sutil del intento de empuje
                     ctx.save();
                     ctx.setLineDash([4, 4]);
                     ctx.strokeStyle = '#64748b';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
-                    ctx.moveTo(boxX + dir * (boxW / 2 + 8), boxY - 12);
-                    ctx.lineTo(boxX + dir * (boxW / 2 + 54), boxY - 12);
+                    ctx.moveTo(boxX - pushSign * 75, boxY - 22);
+                    ctx.lineTo(boxX + pushSign * 75, boxY - 22);
                     ctx.stroke();
                     ctx.fillStyle = '#475569';
                     ctx.font = 'bold 10px Inter, sans-serif';
-                    ctx.fillText(dir > 0 ? 'Tendencia →' : '← Tendencia', boxX + dir * (boxW / 2 + 32), boxY - 20);
+                    ctx.fillText(pushSign > 0 ? 'Intento de deslizar →' : '← Intento de deslizar', boxX, boxY - 30);
                     ctx.restore();
 
-                    // Vector Fuerza de Rozamiento sobre el cajón (paralela al piso y opuesta a la tendencia) - NARANJA
+                    // Rozamiento sobre el cajón (Superficie -> Cajón, paralelo y opuesto al intento) - NARANJA
                     const vecLen = Math.max(46, fVal * 1.15);
-                    drawVector(ctx, boxX, floorY - 3, -dir * vecLen, 0, '#ea580c', 'fr', '', '', { labelSide: 'above' });
+                    drawVector(ctx, boxX, floorY - 4, -pushSign * vecLen, 0, '#ea580c', 'fr', '', '', { labelSide: 'above' });
 
-                    // Interacción mutua: Fuerza de rozamiento que el cajón ejerce sobre el piso (colineal, en el sentido del empuje) - NARANJA
+                    // Interacción mutua: Fuerza paralela que el cajón ejerce sobre la superficie (Cajón -> Superficie) - NARANJA
                     if (state.showMutual) {
-                        drawVector(ctx, boxX, floorY + 7, dir * vecLen, 0, '#ea580c', "fr'", '', '', { dashed: true, labelSide: 'below' });
+                        drawVector(ctx, boxX, floorY + 7, pushSign * vecLen, 0, '#ea580c', "fr'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
                     ctx.fillStyle = '#475569';
@@ -1744,7 +1960,7 @@
                 ctx.clip();
 
                 // Dientes del cajón (arriba) y del piso (abajo)
-                ctx.fillStyle = '#d97706';
+                ctx.fillStyle = '#e5c494';
                 ctx.fillRect(lupaX - 40, lupaY - 40, 80, 38);
                 ctx.fillStyle = surf.accent;
                 ctx.fillRect(lupaX - 40, lupaY + 2, 80, 38);
@@ -1765,17 +1981,17 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: `1. ${surf.name} sobre Cajón`, val: effectivePush !== 0 ? `${fVal} N (${effectivePush > 0 ? 'izquierda' : 'derecha'})` : '0 N', bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
-                        { label: `2. Cajón sobre ${surf.name}`, val: effectivePush !== 0 ? `${fVal} N (${effectivePush > 0 ? 'derecha' : 'izquierda'})` : '0 N', bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: `1. ${surf.name} sobre Cajón ($\\vec{f}_r$)`, val: effectivePush !== 0 ? `${fVal} N (${effectivePush > 0 ? 'izquierda' : 'derecha'})` : '0 N', bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: `2. Cajón sobre ${surf.name} ($\\vec{f}_r'$)`, val: effectivePush !== 0 ? `${fVal} N (${effectivePush > 0 ? 'derecha' : 'izquierda'})` : '0 N', bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
                         { label: 'Cuerpos de aplicación', val: `Cajón y ${surf.name}`, bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: effectivePush !== 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: `${surf.name}`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
-                        { label: 'Receptor (quien recibe)', val: 'El cajón', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe $\\vec{f}_r$)', val: 'El cajón', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
                         { label: 'Dirección y Sentido', val: effectivePush === 0 ? 'Sin intento de deslizar' : `Paralelo al piso, hacia la ${effectivePush > 0 ? 'izquierda' : 'derecha'}`, bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo del Rozamiento', val: `${fVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{f}_r$', val: `${fVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
@@ -1817,10 +2033,8 @@
                 const contactX = pivotX + midDist * Math.cos(rad);
                 const contactY = pivotY - midDist * Math.sin(rad);
 
-                // Si pushDirection > 0 (intenta subir rampa), la tendencia es rampa arriba (+1) y el rozamiento sobre el cajón va rampa abajo (-1).
-                // Si pushDirection <= 0 (solo apoyado o empujado hacia abajo), la tendencia es rampa abajo (-1) y el rozamiento sobre el cajón va rampa arriba (+1).
                 const tendencySign = s.pushDirection > 0 ? 1 : -1;
-                const frSignOnBox = -tendencySign; // Siempre opuesto a la tendencia de movimiento
+                const frSignOnBox = -tendencySign;
 
                 const tx = frSignOnBox * Math.cos(rad);
                 const ty = -frSignOnBox * Math.sin(rad);
@@ -1843,18 +2057,18 @@
                 ctx.fillText(tendencySign > 0 ? 'Tendencia: subir ↗' : '↙ Tendencia: bajar', contactX + tendX * 64, contactY + tendY * 64 - 26);
                 ctx.restore();
 
-                // Rozamiento sobre el cajón (paralelo a la tabla, opuesto a la tendencia) - NARANJA
                 const boxDirLabel = frSignOnBox > 0 ? 'rampa arriba' : 'rampa abajo';
                 const surfDirLabel = frSignOnBox > 0 ? 'rampa abajo' : 'rampa arriba';
 
+                // Rozamiento sobre el cajón - NARANJA
                 drawVector(ctx, contactX, contactY - 3, tx * vecLen, ty * vecLen, '#ea580c', 'fr', '', '', { labelSide: frSignOnBox > 0 ? 'above' : 'below' });
 
-                // Interacción mutua: Fuerza paralela del cajón sobre la tabla inclinada (en sentido de la tendencia) - NARANJA
+                // Interacción mutua: Fuerza paralela del cajón sobre la tabla inclinada - NARANJA
                 if (state.showMutual) {
                     drawVector(ctx, contactX, contactY + 7, -tx * vecLen, -ty * vecLen, '#ea580c', "fr'", '', '', { dashed: true, labelSide: frSignOnBox > 0 ? 'below' : 'above' });
                 }
 
-                // Lupa microscópica de rugosidades también visible en modo rampa
+                // Lupa microscópica de rugosidades
                 const lupaX = w - 62;
                 const lupaY = 58;
                 ctx.save();
@@ -1867,7 +2081,7 @@
                 ctx.stroke();
                 ctx.clip();
 
-                ctx.fillStyle = '#d97706';
+                ctx.fillStyle = '#e5c494';
                 ctx.fillRect(lupaX - 40, lupaY - 40, 80, 38);
                 ctx.fillStyle = surf.accent;
                 ctx.fillRect(lupaX - 40, lupaY + 2, 80, 38);
@@ -1888,17 +2102,330 @@
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { label: `1. ${surf.name} sobre Cajón`, val: `${fVal} N (${boxDirLabel})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
-                        { label: `2. Cajón sobre ${surf.name}`, val: `${fVal} N (${surfDirLabel})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: `1. ${surf.name} sobre Cajón ($\\vec{f}_r$)`, val: `${fVal} N (${boxDirLabel})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: `2. Cajón sobre ${surf.name} ($\\vec{f}_r'$)`, val: `${fVal} N (${surfDirLabel})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
                         { label: 'Cuerpos de aplicación', val: 'Cajón y Tabla (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
                         { label: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
                         { label: 'Agente (quien ejerce)', val: `Tabla rugosa (${surf.name})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
-                        { label: 'Receptor (quien recibe)', val: 'El cajón apoyado', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe $\\vec{f}_r$)', val: 'El cajón apoyado', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
                         { label: 'Dirección y Sentido', val: `Paralelo a la tabla, ${boxDirLabel}`, bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
-                        { label: 'Módulo del Rozamiento', val: `${fVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Módulo de $\\vec{f}_r$', val: `${fVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+            }
+        }
+
+        // ESCENA 4: FUERZA ELÁSTICA (LA FUERZA RESTAURADORA DE LOS RESORTES)
+        function renderScene4(ctx, w, h) {
+            const s = state.tab4;
+            const stiffMap = {
+                soft: { name: 'Blando', factor: 0.45, wire: 2.0 },
+                medium: { name: 'Medio', factor: 0.85, wire: 2.8 },
+                hard: { name: 'Duro', factor: 1.35, wire: 3.8 }
+            };
+            const stiff = stiffMap[s.stiffness];
+            const feVal = Math.abs(s.deformation) > 0 ? Math.round((Math.abs(s.deformation) / 100) * stiff.factor * 90) : 0;
+
+            if (s.scenario === 'horizontal') {
+                const floorY = h * 0.68;
+                const wallX = w * 0.16;
+                const naturalLen = Math.min(w * 0.34, 185);
+                const maxDelta = naturalLen * 0.48;
+                const deltaX = (s.deformation / 100) * maxDelta;
+                const springEndX = wallX + naturalLen + deltaX;
+                const springY = floorY - 26;
+                const blockW = 64;
+                const blockH = 52;
+
+                // Mesa horizontal lisa
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(0, floorY, w, h - floorY);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, floorY);
+                ctx.lineTo(w, floorY);
+                ctx.stroke();
+
+                // Pared fija a la izquierda
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(wallX - 24, floorY - 125, 24, 125);
+
+                // Línea de referencia de longitud natural
+                const natX = wallX + naturalLen;
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(natX, floorY - 108);
+                ctx.lineTo(natX, floorY + 18);
+                ctx.stroke();
+                ctx.fillStyle = '#7e22ce';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Longitud natural', natX, floorY - 114);
+                ctx.restore();
+
+                // Resorte helicoidal en gris metálico suave (#94a3b8) para contrastar con los vectores violetas brillantes
+                drawSpring(ctx, wallX, springY, springEndX, springY, 11, 11, stiff.wire, '#94a3b8');
+
+                // Bloque unido al extremo del resorte
+                ctx.fillStyle = '#e2e8f0';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(springEndX, floorY - blockH, blockW, blockH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bloque', springEndX + blockW / 2, floorY - blockH / 2 + 4);
+
+                if (s.deformation !== 0) {
+                    const dirOnBlock = s.deformation > 0 ? -1 : 1; // Estirado -> tira hacia izquierda (-1); Comprimido -> empuja hacia derecha (+1)
+                    const vecLen = Math.max(38, Math.min(58, feVal * 0.72));
+                    const blockAppX = springEndX + 24; // Interior del bloque
+                    // Aplicada bien adentro del resorte para que Fe y Fe' queden separadas y bien visibles
+                    const springAppX = s.deformation > 0
+                        ? Math.max(wallX + 22, blockAppX - vecLen * 2 - 14)
+                        : Math.max(wallX + 20, springEndX - 24);
+
+                    if (state.showMutual) {
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(126, 34, 206, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(springAppX, springY);
+                        ctx.lineTo(blockAppX, springY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    // Fuerza elástica sobre el bloque (Resorte -> Bloque, aplicada en el bloque) - VIOLETA
+                    drawVector(ctx, blockAppX, springY, dirOnBlock * vecLen, 0, '#7e22ce', 'Fe', '', '', { labelSide: 'above' });
+
+                    // Interacción mutua: Fuerza del bloque sobre el resorte (aplicada sobre el resorte, bien visible) - VIOLETA
+                    if (state.showMutual) {
+                        drawVector(ctx, springAppX, springY, -dirOnBlock * vecLen, 0, '#7e22ce', "Fe'", '', '', { dashed: true, labelSide: 'below' });
+                    }
+                } else {
+                    ctx.fillStyle = '#6b21a8';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Resorte en su longitud natural → Fuerza Elástica = 0 Newton', w * 0.54, floorY + 34);
+                }
+
+                const blockDir = s.deformation > 0 ? 'izquierda (restaura)' : s.deformation < 0 ? 'derecha (restaura)' : 'nula';
+                const springDir = s.deformation > 0 ? 'derecha (estira)' : s.deformation < 0 ? 'izquierda (comprime)' : 'nula';
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { label: '1. Resorte sobre Bloque ($\\vec{F}_e$)', val: s.deformation !== 0 ? `${feVal} N (${blockDir})` : '0 N', bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: '2. Bloque sobre Resorte ($\\vec{F}_e\'$)', val: s.deformation !== 0 ? `${feVal} N (${springDir})` : '0 N', bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Bloque y Resorte (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.deformation !== 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { label: 'Agente (quien ejerce)', val: `Resorte (${stiff.name})`, bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: 'Receptor (quien recibe $\\vec{F}_e$)', val: 'El bloque', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.deformation === 0 ? 'Sin deformación' : `Horizontal hacia la ${s.deformation > 0 ? 'izquierda' : 'derecha'}`, bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de $\\vec{F}_e$', val: `${feVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else if (s.scenario === 'scale') {
+                // Balanza de resorte / dinamómetro vertical colgando del techo
+                const cx = w * 0.5;
+                const ceilY = 24;
+                const naturalLen = h * 0.42;
+                const deltaY = (Math.max(0, s.deformation) / 100) * (h * 0.24);
+                const hookY = ceilY + naturalLen + deltaY;
+
+                // Techo / soporte superior
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(w * 0.3, 0, w * 0.4, ceilY);
+
+                // Línea punteada de posición natural sin carga
+                const natY = ceilY + naturalLen;
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - 75, natY);
+                ctx.lineTo(cx + 75, natY);
+                ctx.stroke();
+                ctx.fillStyle = '#7e22ce';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Longitud natural', cx + 82, natY + 3);
+                ctx.restore();
+
+                // Resorte vertical en gris metálico suave (#94a3b8)
+                drawSpring(ctx, cx, ceilY, cx, hookY, 10, 11, stiff.wire, '#94a3b8');
+
+                // Bolsa / pesa colgada
+                ctx.fillStyle = '#0284c7';
+                ctx.strokeStyle = '#0369a1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(cx - 28, hookY, 56, 44, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Bolsa', cx, hookY + 25);
+
+                if (s.deformation > 0) {
+                    const vecLen = Math.max(36, Math.min(54, feVal * 0.72));
+                    const bagAppY = hookY + 16; // Aplicada en la bolsa
+                    // Aplicada arriba en el resorte para que las puntas de Fe y Fe' nunca se toquen
+                    const springAppY = ceilY + 24;
+                    if (state.showMutual) {
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(126, 34, 206, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, springAppY);
+                        ctx.lineTo(cx, bagAppY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Fuerza elástica sobre la bolsa (Resorte -> Bolsa, vertical hacia arriba) - VIOLETA
+                    drawVector(ctx, cx, bagAppY, 0, -vecLen, '#7e22ce', 'Fe', '', '', { labelSide: 'right' });
+                    // Interacción mutua: Fuerza de la bolsa sobre el resorte (aplicada bien arriba sobre el resorte) - VIOLETA
+                    if (state.showMutual) {
+                        drawVector(ctx, cx, springAppY, 0, vecLen, '#7e22ce', "Fe'", '', '', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#6b21a8';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Resorte sin estirar → Fuerza Elástica = 0 Newton', cx, hookY + 72);
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { label: '1. Resorte sobre Bolsa ($\\vec{F}_e$)', val: s.deformation > 0 ? `${feVal} N (arriba)` : '0 N', bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: '2. Bolsa sobre Resorte ($\\vec{F}_e\'$)', val: s.deformation > 0 ? `${feVal} N (abajo)` : '0 N', bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Bolsa y Resorte (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.deformation > 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { label: 'Agente (quien ejerce)', val: `Resorte (${stiff.name})`, bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: 'Receptor (quien recibe $\\vec{F}_e$)', val: 'La bolsa colgada', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.deformation > 0 ? 'Vertical hacia arriba' : 'Sin deformación', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de $\\vec{F}_e$', val: `${feVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else if (s.scenario === 'bumper') {
+                // Amortiguador / paragolpes comprimido contra un tope
+                const floorY = h * 0.70;
+                const wallX = w * 0.18;
+                const naturalLen = Math.min(w * 0.34, 180);
+                const deltaX = (Math.min(0, s.deformation) / 100) * (naturalLen * 0.52);
+                const springEndX = wallX + naturalLen + deltaX;
+                const springY = floorY - 26;
+
+                // Piso y tope fijo
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, floorY, w, h - floorY);
+                ctx.fillStyle = '#64748b';
+                ctx.fillRect(wallX - 24, floorY - 110, 24, 110);
+
+                // Línea de longitud natural
+                const natX = wallX + naturalLen;
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(natX, floorY - 102);
+                ctx.lineTo(natX, floorY + 14);
+                ctx.stroke();
+                ctx.fillStyle = '#7e22ce';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Longitud natural', natX, floorY - 108);
+                ctx.restore();
+
+                // Resorte amortiguador en gris metálico suave (#94a3b8)
+                drawSpring(ctx, wallX, springY, springEndX, springY, 9, 12, stiff.wire, '#94a3b8');
+
+                // Carrito / paragolpes
+                ctx.fillStyle = '#0ea5e9';
+                ctx.strokeStyle = '#0369a1';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(springEndX, floorY - 46, 84, 34, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(springEndX + 20, floorY - 10, 10, 0, Math.PI * 2);
+                ctx.arc(springEndX + 64, floorY - 10, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Carrito', springEndX + 42, floorY - 26);
+
+                if (s.deformation < 0) {
+                    const vecLen = Math.max(42, Math.min(66, feVal * 0.85));
+                    const cartAppX = springEndX + 20;   // Aplicada en el carrito
+                    const springAppX = Math.max(wallX + 22, springEndX - 24); // Aplicada claramente sobre el resorte
+                    if (state.showMutual) {
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(126, 34, 206, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(springAppX, springY);
+                        ctx.lineTo(cartAppX, springY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Fuerza elástica sobre el carrito (Resorte comprimido -> Carrito, hacia la derecha) - VIOLETA
+                    drawVector(ctx, cartAppX, springY, vecLen, 0, '#7e22ce', 'Fe', '', '', { labelSide: 'above' });
+                    // Interacción mutua: Fuerza del carrito sobre el resorte (aplicada bien visible sobre el resorte) - VIOLETA
+                    if (state.showMutual) {
+                        drawVector(ctx, springAppX, springY, -vecLen, 0, '#7e22ce', "Fe'", '', '', { dashed: true, labelSide: 'below' });
+                    }
+                } else {
+                    ctx.fillStyle = '#e9d5ff';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Amortiguador sin comprimir → Fuerza Elástica = 0 Newton', w * 0.5, floorY + 26);
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { label: '1. Resorte sobre Carrito ($\\vec{F}_e$)', val: s.deformation < 0 ? `${feVal} N (derecha)` : '0 N', bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: '2. Carrito sobre Resorte ($\\vec{F}_e\'$)', val: s.deformation < 0 ? `${feVal} N (izquierda)` : '0 N', bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Carrito y Resorte (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.deformation < 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { label: 'Agente (quien ejerce)', val: `Amortiguador (${stiff.name})`, bg: 'bg-purple-50 border-purple-200', labelColor: 'text-purple-700', valColor: 'text-purple-900' },
+                        { label: 'Receptor (quien recibe $\\vec{F}_e$)', val: 'El carrito', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.deformation < 0 ? 'Horizontal hacia la derecha' : 'Sin comprimir', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de $\\vec{F}_e$', val: `${feVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
             }
@@ -1908,20 +2435,20 @@
         // BUCLE DE ANIMACIÓN PRINCIPAL
         // ============================================================================
         function animate(timestamp) {
-            if (!lastTimestamp) lastTimestamp = timestamp;
-            const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+            const dt = lastTimestamp ? Math.min((timestamp - lastTimestamp) / 1000, 0.1) : 0.016;
             lastTimestamp = timestamp;
 
             const canvas = document.getElementById('simCanvas');
             if (canvas) {
                 const { ctx, w, h } = setupCanvasResolution(canvas);
                 ctx.clearRect(0, 0, w, h);
-                drawGrid(ctx, w, h, 25);
+                drawGrid(ctx, w, h);
 
                 if (activeTab === 0) renderScene0(ctx, w, h, dt);
                 else if (activeTab === 1) renderScene1(ctx, w, h);
                 else if (activeTab === 2) renderScene2(ctx, w, h);
                 else if (activeTab === 3) renderScene3(ctx, w, h);
+                else if (activeTab === 4) renderScene4(ctx, w, h);
             }
 
             requestAnimationFrame(animate);
