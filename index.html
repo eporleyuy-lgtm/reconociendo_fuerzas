@@ -104,6 +104,10 @@
                     <span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>
                     5. Fuerza Elástica
                 </button>
+                <button id="btn-tab-5" onclick="switchTab(5)" class="tab-inactive flex-1 py-3 px-4 text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                    6. Fuerza de Empuje
+                </button>
             </div>
         </nav>
     </header>
@@ -272,6 +276,11 @@
                 scenario: 'horizontal', // 'horizontal' (resorte en mesa) | 'scale' (balanza de resorte / dinamómetro) | 'bumper' (amortiguador / paragolpes)
                 deformation: 50,        // -100 (comprimido) a +100 (estirado), 0 = longitud natural (sin deformar)
                 stiffness: 'medium'     // 'soft' | 'medium' | 'hard'
+            },
+            // Pestaña 5: Fuerza de Empuje (El sostén hacia arriba de los fluidos)
+            tab5: {
+                fluid: 'water',         // 'water' (agua dulce) | 'saltwater' (agua salada) | 'air' (aire / globo)
+                immersion: 60           // porcentaje sumergido: 0 = fuera del fluido (0 N), 1 a 100 = sumergido parcial o totalmente
             }
         };
 
@@ -532,6 +541,57 @@
                         explanation: 'La interacción ocurre en el gancho donde se unen la bolsa y el resorte: mientras el resorte tira de la bolsa hacia arriba con $35\\text{ Newton}$, la bolsa tira del resorte hacia abajo con $35\\text{ Newton}$.'
                     }
                 ]
+            },
+
+            // PESTAÑA 5: FUERZA DE EMPUJE
+            {
+                title: 'Escena 6: Fuerza de Empuje — El sostén hacia arriba de los fluidos',
+                badge: 'Interacción por contacto: Fluido ↔ Cuerpo sumergido',
+                theoryHTML: `
+                    <div class="text-sm text-slate-800 font-bold">
+                        Fuerza de Empuje ($\\vec{E}$): Fuerza ejercida por líquidos y gases &nbsp;|&nbsp; Agente: <span class="text-teal-700">El fluido (líquido o gas)</span> &rarr; Receptor: <span class="text-slate-700">El cuerpo sumergido</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">
+                        Todo fluido (como el agua de una piscina o el aire de la atmósfera) ejerce una fuerza <strong>vertical hacia arriba</strong> sobre cualquier cuerpo parcial o totalmente sumergido en él. Cuanto mayor es el volumen sumergido y más denso es el fluido, mayor es el <strong>Empuje</strong>. Si el cuerpo está fuera del líquido ($0\\%$), el Empuje del líquido es $0\\text{ Newton}$.
+                    </p>
+                `,
+                inquiry: [
+                    '<strong>Sumergir gradualmente una pelota en agua:</strong> En <em>Agua dulce (piscina)</em>, desliza el control de volumen sumergido desde $0\\%$ (fuera del agua) hasta $100\\%$ (totalmente bajo el agua). Observa la flecha turquesa ($\\vec{E}$): ¿hacia dónde apunta siempre y cómo cambia su largo al sumergir más parte de la pelota?',
+                    '<strong>Explorar la interacción mutua entre el Fluido y el Cuerpo (Fluido $\\leftrightarrow$ Cuerpo):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em> con la pelota sumergida al $70\\%$. Mientras el agua empuja a la pelota hacia arriba ($\\vec{E}$), ¿qué fuerza ejerce la pelota sobre el agua ($\\vec{E}\'$) desplazada?',
+                    '<strong>Comparar distintos fluidos cotidianos:</strong> Con el cuerpo sumergido al $100\\%$, alterna entre <em>Agua dulce</em>, <em>Agua salada (mar)</em> y <em>Aire (globo aerostático)</em>. Comprueba que tanto los líquidos como los gases son fluidos capaces de ejercer Fuerza de Empuje hacia arriba.'
+                ],
+                quiz: [
+                    {
+                        q: '1. Cuando intentas hundir una pelota de playa inflada en una piscina, sientes una fuerza muy intensa que la impulsa hacia la superficie. ¿Qué cuerpo ejerce esa Fuerza de Empuje y hacia dónde apunta?',
+                        options: [
+                            'La ejerce el fondo de la piscina hacia abajo.',
+                            'La ejerce el agua (el fluido) verticalmente hacia arriba sobre la pelota.',
+                            'La ejerce el aire dentro de la pelota hacia los costados.'
+                        ],
+                        correct: 1,
+                        explanation: 'El Empuje es una fuerza de contacto ejercida por el fluido que rodea al objeto sumergido y apunta siempre verticalmente hacia arriba.'
+                    },
+                    {
+                        q: '2. Si el agua de una piscina ejerce una Fuerza de Empuje de $24\\text{ Newton}$ verticalmente hacia arriba sobre un corcho sumergido, ¿qué fuerza ejerce simultáneamente el corcho sobre el agua?',
+                        options: [
+                            'El corcho empuja al agua verticalmente hacia abajo con $24\\text{ Newton}$.',
+                            'El corcho no ejerce ninguna fuerza sobre el agua.',
+                            'El corcho tira del agua hacia arriba con $24\\text{ Newton}$.'
+                        ],
+                        correct: 0,
+                        explanation: 'En la interacción de contacto entre el fluido y el cuerpo sumergido, mientras el agua empuja al corcho hacia arriba con $24\\text{ Newton}$, el corcho empuja al agua hacia abajo con $24\\text{ Newton}$.'
+                    },
+                    {
+                        q: '3. ¿Solo los líquidos como el agua ejercen Fuerza de Empuje, o también los gases como el aire?',
+                        options: [
+                            'Solo los líquidos, porque los gases no tienen masa.',
+                            'Ambos son fluidos: el aire también ejerce Fuerza de Empuje vertical hacia arriba sobre los cuerpos sumergidos en él (por ejemplo, un globo).',
+                            'Los gases ejercen Empuje horizontal hacia el norte.'
+                        ],
+                        correct: 1,
+                        explanation: 'Tanto los líquidos como los gases son fluidos. Aunque el aire es mucho menos denso que el agua, ejerce Empuje hacia arriba sobre todos los objetos inmersos en la atmósfera.'
+                    }
+                ]
             }
         ];
 
@@ -552,7 +612,7 @@
 
         function switchTab(index) {
             activeTab = index;
-            for (let i = 0; i < 5; i++) {
+            for (let i = 0; i < 6; i++) {
                 const btn = document.getElementById(`btn-tab-${i}`);
                 if (btn) {
                     btn.className = i === index
@@ -836,6 +896,46 @@
                             ? `Comprimido (${val} %)`
                             : 'Longitud natural (0 %)';
                 });
+            } else if (index === 5) {
+                const s = state.tab5;
+                const isAir = s.fluid === 'air';
+                container.innerHTML = `
+                    ${mutualToggleHTML}
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold mb-1.5">1. Elige el fluido cotidiano:</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="setTab5Fluid('water')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.fluid === 'water' ? 'bg-teal-600 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Agua dulce
+                            </button>
+                            <button onclick="setTab5Fluid('saltwater')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.fluid === 'saltwater' ? 'bg-teal-600 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Agua salada (mar)
+                            </button>
+                            <button onclick="setTab5Fluid('air')" class="py-2 px-2 rounded-lg text-[11px] sm:text-xs font-bold border transition cursor-pointer ${s.fluid === 'air' ? 'bg-teal-600 text-white border-teal-700' : 'bg-slate-50 text-slate-700 border-slate-300'}">
+                                Aire (atmósfera)
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+                            <label for="ctrl-t5-imm">${isAir ? 'Volumen del globo inflado' : 'Porcentaje del cuerpo sumergido'}</label>
+                            <span id="lbl-t5-imm" class="text-teal-700 font-bold">${s.immersion === 0 ? (isAir ? 'Desinflado (0 %)' : 'Fuera del agua (0 %)') : `${s.immersion} %`}</span>
+                        </div>
+                        <input type="range" id="ctrl-t5-imm" min="0" max="100" step="5" value="${s.immersion}" class="w-full">
+                        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+                            <span>${isAir ? '0 % (Sin volumen)' : '0 % (En el aire, fuera)'}</span>
+                            <span>50 % (Parcial)</span>
+                            <span>100 % (Total)</span>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('ctrl-t5-imm').addEventListener('input', (e) => {
+                    state.tab5.immersion = parseFloat(e.target.value);
+                    const val = state.tab5.immersion;
+                    const airMode = state.tab5.fluid === 'air';
+                    document.getElementById('lbl-t5-imm').textContent = val === 0
+                        ? (airMode ? 'Desinflado (0 %)' : 'Fuera del agua (0 %)')
+                        : `${val} %`;
+                });
             }
 
             const mutualCheckbox = document.getElementById('ctrl-mutual-toggle');
@@ -919,6 +1019,11 @@
         function setTab4Stiffness(stiff) {
             state.tab4.stiffness = stiff;
             buildControls(4);
+        }
+        function setTab5Fluid(fluid) {
+            state.tab5.fluid = fluid;
+            if (fluid === 'air' && state.tab5.immersion === 0) state.tab5.immersion = 75;
+            buildControls(5);
         }
 
         function checkAnswer(tabIdx, qIdx) {
@@ -2431,6 +2536,212 @@
             }
         }
 
+        // ESCENA 5: FUERZA DE EMPUJE (EL SOSTÉN HACIA ARRIBA DE LOS FLUIDOS)
+        function renderScene5(ctx, w, h) {
+            const s = state.tab5;
+            const fluidConfigs = {
+                water: { name: 'Agua dulce', maxE: 40, fill: 'rgba(14, 165, 233, 0.24)', stroke: '#0284c7', objName: 'Pelota' },
+                saltwater: { name: 'Agua salada', maxE: 48, fill: 'rgba(20, 184, 166, 0.28)', stroke: '#0d9488', objName: 'Pelota' },
+                air: { name: 'Aire', maxE: 18, fill: 'rgba(186, 230, 253, 0.28)', stroke: '#38bdf8', objName: 'Globo' }
+            };
+            const cfg = fluidConfigs[s.fluid];
+            const eVal = s.immersion > 0 ? (s.immersion / 100) * cfg.maxE : 0;
+
+            if (s.fluid !== 'air') {
+                // Recipiente / piscina con agua dulce o salada
+                const tankLeft = w * 0.20;
+                const tankRight = w * 0.80;
+                const tankBottom = h - 26;
+                const waterSurfaceY = h * 0.44;
+
+                // Fondo de agua
+                ctx.fillStyle = cfg.fill;
+                ctx.fillRect(tankLeft, waterSurfaceY, tankRight - tankLeft, tankBottom - waterSurfaceY);
+
+                // Línea ondulada de la superficie del agua
+                ctx.strokeStyle = cfg.stroke;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                for (let x = tankLeft; x <= tankRight; x += 12) {
+                    const wave = Math.sin((x - tankLeft) * 0.08) * 2;
+                    if (x === tankLeft) ctx.moveTo(x, waterSurfaceY + wave);
+                    else ctx.lineTo(x, waterSurfaceY + wave);
+                }
+                ctx.stroke();
+
+                // Paredes del recipiente
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(tankLeft, h * 0.22);
+                ctx.lineTo(tankLeft, tankBottom);
+                ctx.lineTo(tankRight, tankBottom);
+                ctx.lineTo(tankRight, h * 0.22);
+                ctx.stroke();
+
+                // Posición vertical de la pelota según porcentaje sumergido
+                const r = 28;
+                const cx = w * 0.5;
+                // 0% -> pelota completamente sobre el agua; 100% -> pelota completamente bajo el agua
+                const topAboveY = waterSurfaceY - r - 8;
+                const deepBelowY = waterSurfaceY + r + 38;
+                const cy = topAboveY + (s.immersion / 100) * (deepBelowY - topAboveY);
+
+                // Dibujar pelota
+                ctx.fillStyle = '#f59e0b';
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(cfg.objName, cx, cy + 4);
+
+                // Etiqueta del fluido
+                ctx.fillStyle = '#0f766e';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(cfg.name, tankLeft + 12, tankBottom - 12);
+
+                if (s.immersion > 0) {
+                    const vecLen = Math.max(36, Math.min(76, eVal * 1.55));
+                    // Punto de aplicación en el fluido debajo de la pelota para mostrar E' sin solaparse
+                    const fluidAppY = Math.min(tankBottom - 14, cy + r + 14);
+                    if (state.showMutual) {
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(13, 148, 136, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy);
+                        ctx.lineTo(cx, fluidAppY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Fuerza de Empuje sobre la pelota (Fluido -> Pelota, vertical hacia arriba) - TURQUESA
+                    drawVector(ctx, cx, cy, 0, -vecLen, '#0d9488', 'E', '', '', { labelSide: 'right' });
+                    // Interacción mutua: Fuerza que la pelota ejerce sobre el fluido (aplicada en el fluido) - TURQUESA
+                    if (state.showMutual) {
+                        drawVector(ctx, cx, fluidAppY, 0, vecLen * 0.72, '#0d9488', "E'", '', '', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Sin sumergir en el agua (0 %) → Empuje del agua = 0 Newton', cx, tankBottom - 28);
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { label: `1. ${cfg.name} sobre Pelota ($\\vec{E}$)`, val: s.immersion > 0 ? `${eVal.toFixed(1)} N (arriba)` : '0 N', bg: 'bg-teal-50 border-teal-200', labelColor: 'text-teal-700', valColor: 'text-teal-900' },
+                        { label: `2. Pelota sobre ${cfg.name} ($\\vec{E}\'$)`, val: s.immersion > 0 ? `${eVal.toFixed(1)} N (abajo)` : '0 N', bg: 'bg-teal-50 border-teal-200', labelColor: 'text-teal-700', valColor: 'text-teal-900' },
+                        { label: 'Cuerpos de aplicación', val: `Pelota y ${cfg.name}`, bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.immersion > 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { label: 'Agente (quien ejerce)', val: cfg.name, bg: 'bg-teal-50 border-teal-200', labelColor: 'text-teal-700', valColor: 'text-teal-900' },
+                        { label: 'Receptor (quien recibe $\\vec{E}$)', val: 'La pelota sumergida', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.immersion > 0 ? 'Vertical hacia arriba' : 'Fuera del agua (0 %)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de $\\vec{E}$', val: `${eVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else {
+                // Escena de fluido gaseoso: Globo inmerso en el aire atmosférico
+                ctx.fillStyle = cfg.fill;
+                ctx.fillRect(0, 0, w, h);
+
+                // Nubes y líneas suaves de aire alrededor
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(w * 0.22, 54, 18, 0, Math.PI * 2);
+                ctx.arc(w * 0.27, 50, 22, 0, Math.PI * 2);
+                ctx.arc(w * 0.32, 54, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#0369a1';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Fluido: Aire atmosférico', 18, h - 16);
+
+                const cx = w * 0.5;
+                const cy = h * 0.48;
+                const r = 14 + (s.immersion / 100) * 26;
+
+                // Cuerda del globo
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy + r);
+                ctx.lineTo(cx, cy + r + 32);
+                ctx.stroke();
+
+                // Globo
+                ctx.fillStyle = '#f43f5e';
+                ctx.strokeStyle = '#be123c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                if (s.immersion > 15) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Globo', cx, cy + 4);
+                }
+
+                if (s.immersion > 0) {
+                    const vecLen = Math.max(34, Math.min(72, eVal * 3.8));
+                    const airAppY = cy + r + 16;
+                    if (state.showMutual) {
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(13, 148, 136, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(cx, cy);
+                        ctx.lineTo(cx, airAppY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Fuerza de Empuje del aire sobre el globo (Aire -> Globo, vertical hacia arriba) - TURQUESA
+                    drawVector(ctx, cx, cy, 0, -vecLen, '#0d9488', 'E', '', '', { labelSide: 'right' });
+                    // Interacción mutua: Fuerza del globo sobre el aire circundante - TURQUESA
+                    if (state.showMutual) {
+                        drawVector(ctx, cx, airAppY, 0, vecLen * 0.72, '#0d9488', "E'", '', '', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Globo sin inflar (0 %) → Empuje despreciable (0 Newton)', cx, h * 0.84);
+                }
+
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { label: '1. Aire sobre Globo ($\\vec{E}$)', val: s.immersion > 0 ? `${eVal.toFixed(1)} N (arriba)` : '0 N', bg: 'bg-teal-50 border-teal-200', labelColor: 'text-teal-700', valColor: 'text-teal-900' },
+                        { label: '2. Globo sobre Aire ($\\vec{E}\'$)', val: s.immersion > 0 ? `${eVal.toFixed(1)} N (abajo)` : '0 N', bg: 'bg-teal-50 border-teal-200', labelColor: 'text-teal-700', valColor: 'text-teal-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Globo y Aire (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.immersion > 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { label: 'Agente (quien ejerce)', val: 'El aire (fluido gaseoso)', bg: 'bg-teal-50 border-teal-200', labelColor: 'text-teal-700', valColor: 'text-teal-900' },
+                        { label: 'Receptor (quien recibe $\\vec{E}$)', val: 'El globo inflado', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.immersion > 0 ? 'Vertical hacia arriba' : 'Sin volumen', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de $\\vec{E}$', val: `${eVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+            }
+        }
+
         // ============================================================================
         // BUCLE DE ANIMACIÓN PRINCIPAL
         // ============================================================================
@@ -2449,6 +2760,7 @@
                 else if (activeTab === 2) renderScene2(ctx, w, h);
                 else if (activeTab === 3) renderScene3(ctx, w, h);
                 else if (activeTab === 4) renderScene4(ctx, w, h);
+                else if (activeTab === 5) renderScene5(ctx, w, h);
             }
 
             requestAnimationFrame(animate);
