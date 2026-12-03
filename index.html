@@ -283,7 +283,7 @@
                 `,
                 inquiry: [
                     '<strong>Identificar Agente y Receptor:</strong> Selecciona la <em>Mochila escolar</em> ($4,0\\text{ kilogramo}$) apoyada <em>En una mesa</em>. Observa la etiqueta junto a la flecha roja: ¿qué cuerpo ejerce la fuerza Peso (agente) y qué cuerpo la recibe (receptor)? ¿Es necesario que la mochila toque el suelo para que la Tierra la atraiga?',
-                    '<strong>Explorar la interacción mutua (Tierra $\\leftrightarrow$ Objeto):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em>. Observa el suelo terrestre en la base de la escena: ¿qué fuerza ejerce la mochila sobre la Tierra? Compara el largo (módulo), la dirección, el sentido y el cuerpo donde se aplica cada flecha.',
+                    '<strong>Explorar la interacción mutua (Tierra $\\leftrightarrow$ Objeto):</strong> Activa la casilla <em>"Mostrar interacción mutua (fuerza sobre el otro cuerpo)"</em>. Observa la franja inferior que representa a la Tierra: ¿qué fuerza ejerce la mochila sobre la Tierra? Compara el largo (módulo), la dirección, el sentido y el cuerpo donde se aplica cada flecha.',
                     '<strong>Comparar distintos objetos y situaciones:</strong> Cambia la situación a <em>En el aire</em> y alterna entre el <em>Termo con mate</em> ($1,5\\text{ kilogramo}$), la <em>Mochila escolar</em> ($4,0\\text{ kilogramo}$) y la <em>Maceta de barro</em> ($6,0\\text{ kilogramo}$). Observa cómo varían simultáneamente ambas fuerzas de la interacción gravitatoria.'
                 ],
                 quiz: [
@@ -897,540 +897,556 @@
             ctx.lineWidth = 1;
             ctx.stroke();
 
-            // Etiqueta principal (Símbolo + Valor en N)
-            const showVals = document.getElementById('chk-values').checked;
-            const showAgent = document.getElementById('chk-agent').checked;
+            // Símbolo vectorial limpio sin recuadro ubicado cerca de la punta del vector
+            if (label) {
+                const isMostlyVertical = Math.abs(dy) >= Math.abs(dx);
+                const ux = dx / len;
+                const uy = dy / len;
 
-            const mainText = showVals && valueText ? `${label} = ${valueText}` : label;
-            const subText = showAgent && agentText ? `(${agentText})` : '';
-
-            if (mainText) {
-                ctx.font = 'bold 11.5px Inter, sans-serif';
-                const m1 = ctx.measureText(mainText).width;
-                ctx.font = '600 10px Inter, sans-serif';
-                const m2 = subText ? ctx.measureText(subText).width : 0;
-                const boxW = Math.max(m1, m2) + 10;
-                const boxH = subText ? 28 : 17;
-
-                let goRight = dx >= 0;
-                if (labelSide === 'left') goRight = false;
-                if (labelSide === 'right') goRight = true;
-
-                let tx = x2 + (goRight ? 8 : -boxW - 8);
-                let ty = y2 + (dy >= 0 ? 4 : -boxH + 2);
-
-                tx = Math.max(6, Math.min(tx, ctx.canvas.clientWidth - boxW - 6));
-                ty = Math.max(6, Math.min(ty, ctx.canvas.clientHeight - boxH - 6));
-
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-                ctx.beginPath();
-                ctx.roundRect(tx, ty, boxW, boxH, 4);
-                ctx.fill();
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 1;
-                if (isDashed) ctx.setLineDash([3, 2]);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.fillStyle = color;
-                ctx.font = 'bold 11.5px Inter, sans-serif';
-                ctx.fillText(mainText, tx + 5, ty + 12);
-
-                if (subText) {
-                    ctx.fillStyle = '#334155';
-                    ctx.font = '600 10px Inter, sans-serif';
-                    ctx.fillText(subText, tx + 5, ty + 23.5);
+                let textX, textY;
+                if (isMostlyVertical) {
+                    const side = labelSide || (dx >= 0 ? 'right' : 'left');
+                    textX = x2 + (side === 'right' ? 14 : -14);
+                    textY = y2 + (dy >= 0 ? 4 : 6);
+                } else {
+                    const side = labelSide || 'above';
+                    textX = x2 + ux * 8;
+                    textY = y2 + uy * 8 + (side === 'below' ? 18 : -10);
                 }
+
+                // Mantener símbolo dentro de los márgenes visibles del canvas
+                const cw = ctx.canvas.clientWidth || 600;
+                const ch = ctx.canvas.clientHeight || 380;
+                textX = Math.max(18, Math.min(cw - 18, textX));
+                textY = Math.max(22, Math.min(ch - 12, textY));
+
+                // Parsear base, prima y subíndice (ej: "P", "P'", "N", "N'", "T", "T'", "fr", "fr'")
+                const hasPrime = label.endsWith("'");
+                const cleanBase = hasPrime ? label.slice(0, -1) : label;
+                const mainLetter = cleanBase[0];
+                const subLetter = cleanBase.length > 1 ? cleanBase.slice(1) : '';
+
+                ctx.font = 'bold 14px Inter, sans-serif';
+                const letterW = ctx.measureText(mainLetter).width;
+                ctx.font = 'bold 10px Inter, sans-serif';
+                const subW = subLetter ? ctx.measureText(subLetter).width : 0;
+                const primeW = hasPrime ? 5 : 0;
+                const totalW = letterW + subW + primeW;
+                const startX = textX - totalW / 2;
+
+                // Contorno blanco sutil para máxima legibilidad sobre el fondo
+                ctx.lineJoin = 'round';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.lineWidth = 4;
+
+                // Letra principal
+                ctx.font = 'bold 14px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.strokeText(mainLetter, startX, textY);
+                ctx.fillStyle = color;
+                ctx.fillText(mainLetter, startX, textY);
+
+                // Subíndice (ej: "r" en fr)
+                if (subLetter) {
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.strokeText(subLetter, startX + letterW + 0.5, textY + 3);
+                    ctx.fillText(subLetter, startX + letterW + 0.5, textY + 3);
+                }
+
+                // Prima (')
+                if (hasPrime) {
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.strokeText("'", startX + letterW + subW + 1, textY - 2);
+                    ctx.fillText("'", startX + letterW + subW + 1, textY - 2);
+                }
+
+                // Flecha vectorial dibujada directamente encima de la letra principal
+                const arrowY = textY - 13.5;
+                const ax1 = startX - 1;
+                const ax2 = startX + letterW + 2;
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.lineWidth = 3.2;
+                ctx.beginPath();
+                ctx.moveTo(ax1, arrowY);
+                ctx.lineTo(ax2, arrowY);
+                ctx.stroke();
+
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(ax1, arrowY);
+                ctx.lineTo(ax2, arrowY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(ax2 + 1.5, arrowY);
+                ctx.lineTo(ax2 - 3, arrowY - 2.3);
+                ctx.lineTo(ax2 - 3, arrowY + 2.3);
+                ctx.closePath();
+                ctx.fill();
             }
             ctx.restore();
         }
 
-        function drawRightAngleSymbol(ctx, vx, vy, ux, uy, nx, ny, size = 14, color = '#059669') {
+        function drawRightAngle(ctx, cx, cy, angleRad, color = '#16a34a') {
             if (!document.getElementById('chk-angle').checked) return;
             ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(angleRad);
             ctx.strokeStyle = color;
-            ctx.lineWidth = 2;
-            const p1x = vx + ux * size;
-            const p1y = vy + uy * size;
-            const p2x = p1x + nx * size;
-            const p2y = p1y + ny * size;
-            const p3x = vx + nx * size;
-            const p3y = vy + ny * size;
-
+            ctx.lineWidth = 1.6;
+            const s = 12;
             ctx.beginPath();
-            ctx.moveTo(p1x, p1y);
-            ctx.lineTo(p2x, p2y);
-            ctx.lineTo(p3x, p3y);
+            ctx.moveTo(s, 0);
+            ctx.lineTo(s, -s);
+            ctx.lineTo(0, -s);
             ctx.stroke();
-
+            ctx.fillStyle = 'rgba(22, 163, 74, 0.14)';
+            ctx.fillRect(0, -s, s, s);
             ctx.fillStyle = color;
             ctx.font = 'bold 10px Inter, sans-serif';
-            ctx.fillText('90°', p2x + 4, p2y - 3);
+            ctx.fillText('90°', s + 4, -4);
             ctx.restore();
         }
 
         function updateReadoutCards(cards) {
-            const el = document.getElementById('live-readout');
-            el.innerHTML = cards.map(c => `
-                <div class="p-2 rounded-lg border ${c.bg} ${c.border}">
-                    <div class="text-[11px] font-semibold ${c.titleColor}">${c.title}</div>
-                    <div class="text-xs sm:text-sm font-extrabold ${c.valColor}">${c.val}</div>
+            const container = document.getElementById('live-readout');
+            container.innerHTML = cards.map(c => `
+                <div class="p-2 rounded-lg border ${c.bg}">
+                    <div class="text-[11px] font-semibold ${c.labelColor}">${c.label}</div>
+                    <div class="text-xs sm:text-sm font-extrabold ${c.valColor} mt-0.5">${c.val}</div>
                 </div>
             `).join('');
         }
 
         // ============================================================================
-        // RENDERIZADO DE ESCENAS COTIDIANAS EN CANVAS 2D
+        // RENDERIZADO DE LAS 4 ESCENAS COTIDIANAS
         // ============================================================================
+
+        // ESCENA 0: FUERZA PESO (LA ATRACCIÓN DE LA TIERRA)
         function renderScene0(ctx, w, h, dt) {
             const s = state.tab0;
             const obj = everydayObjects[s.objectKey];
             const P = obj.mass * G;
 
             if (s.moving) {
-                s.animPhase += dt * 2.4;
+                s.animPhase += dt * 2.2;
             }
 
-            drawGrid(ctx, w, h, 25);
+            // Cielo y suelo terrestre
+            const earthY = h - 34;
+            ctx.fillStyle = '#fef2f2';
+            ctx.fillRect(0, earthY, w, 34);
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, earthY);
+            ctx.lineTo(w, earthY);
+            ctx.stroke();
 
-            // Representación de la superficie terrestre en la base cuando se muestra la interacción mutua
-            const earthY = h - 22;
-            if (state.showMutual) {
-                ctx.save();
-                ctx.fillStyle = '#dcfce7';
-                ctx.strokeStyle = '#15803d';
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.ellipse(w / 2, h + 18, w * 0.48, 40, 0, Math.PI, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-                ctx.restore();
-            }
+            let objX = w * 0.5;
+            let objY = h * 0.42;
 
-            const cx = w / 2;
-            let objX = cx;
-            let objY = h * 0.44;
-
-            // Dibujar contexto según la situación elegida
             if (s.situation === 'table') {
-                const tableY = h * 0.56;
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(w * 0.18, tableY, w * 0.64, 12);
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(w * 0.25, tableY + 12, 10, earthY - tableY - 12);
-                ctx.fillRect(w * 0.75 - 10, tableY + 12, 10, earthY - tableY - 12);
-                objY = tableY - 26;
+                const tableY = h * 0.55;
+                if (s.moving) objX = w * 0.5 + Math.sin(s.animPhase) * 55;
+                objY = tableY - 22;
+
+                // Mesa cotidiana
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(w * 0.22, tableY, w * 0.56, 12);
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(w * 0.26, tableY + 12, 10, earthY - (tableY + 12));
+                ctx.fillRect(w * 0.74 - 10, tableY + 12, 10, earthY - (tableY + 12));
             } else if (s.situation === 'hanging') {
-                const ceilY = 26;
-                ctx.fillStyle = '#334155';
-                ctx.fillRect(w * 0.2, ceilY - 8, w * 0.6, 8);
-                const swingX = s.moving ? Math.sin(s.animPhase) * 28 : 0;
-                objX = cx + swingX;
-                objY = h * 0.40;
-                ctx.strokeStyle = '#475569';
+                const hookY = 26;
+                if (s.moving) objX = w * 0.5 + Math.sin(s.animPhase) * 35;
+                objY = h * 0.42;
+
+                // Techo y cuerda de sostén
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(w * 0.3, 0, w * 0.4, hookY);
+                ctx.strokeStyle = '#64748b';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.moveTo(cx, ceilY);
-                ctx.lineTo(objX, objY - 24);
+                ctx.moveTo(w * 0.5, hookY);
+                ctx.lineTo(objX, objY - 20);
                 ctx.stroke();
             } else if (s.situation === 'ramp') {
-                const rad = (22 * Math.PI) / 180;
-                const x1 = w * 0.2, x2 = w * 0.8, yBase = h * 0.64;
-                const rH = (x2 - x1) * Math.tan(rad);
-                ctx.fillStyle = '#cbd5e1';
-                ctx.strokeStyle = '#475569';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(x1, yBase);
-                ctx.lineTo(x2, yBase);
-                ctx.lineTo(x2, yBase - rH);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
+                const slide = s.moving ? Math.sin(s.animPhase) * 38 : 0;
+                const ang = 22 * Math.PI / 180;
+                const baseX = w * 0.5 + slide * Math.cos(ang);
+                const baseY = h * 0.46 + slide * Math.sin(ang);
 
-                const slide = s.moving ? Math.sin(s.animPhase) * 40 : 0;
-                objX = cx + slide * Math.cos(rad);
-                objY = yBase - rH * 0.5 - slide * Math.sin(rad) - 24;
+                // Estante inclinado
+                ctx.save();
+                ctx.translate(w * 0.5, h * 0.46);
+                ctx.rotate(ang);
+                ctx.fillStyle = '#b45309';
+                ctx.fillRect(-130, 20, 260, 12);
+                ctx.restore();
+
+                objX = baseX;
+                objY = baseY;
             } else if (s.situation === 'air') {
-                ctx.fillStyle = '#e2e8f0';
-                ctx.beginPath();
-                ctx.arc(w * 0.22, h * 0.22, 20, 0, Math.PI * 2);
-                ctx.arc(w * 0.27, h * 0.22, 26, 0, Math.PI * 2);
-                ctx.arc(w * 0.76, h * 0.28, 22, 0, Math.PI * 2);
-                ctx.fill();
+                const bounce = s.moving ? Math.abs(Math.sin(s.animPhase)) * 55 : 0;
+                objY = h * 0.36 - bounce;
 
-                const floatY = s.moving ? Math.sin(s.animPhase) * 38 : 0;
-                objY = h * 0.38 + floatY;
+                // Nubes decorativas
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.arc(w * 0.22, 48, 18, 0, Math.PI * 2);
+                ctx.arc(w * 0.26, 45, 22, 0, Math.PI * 2);
+                ctx.arc(w * 0.31, 48, 16, 0, Math.PI * 2);
+                ctx.fill();
             }
 
-            // Dibujar el objeto cotidiano seleccionado
+            // Dibujar objeto cotidiano
             ctx.save();
             ctx.translate(objX, objY);
-            if (s.objectKey === 'thermos') {
-                ctx.fillStyle = obj.color;
-                ctx.strokeStyle = obj.border;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(-14, -24, 28, 48, 6);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillRect(-10, -32, 20, 8);
-            } else if (s.objectKey === 'backpack') {
-                ctx.fillStyle = obj.color;
-                ctx.strokeStyle = obj.border;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(-22, -26, 44, 52, 12);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#fed7aa';
-                ctx.beginPath();
-                ctx.roundRect(-15, -2, 30, 22, 6);
-                ctx.fill();
-            } else {
-                ctx.fillStyle = obj.color;
-                ctx.strokeStyle = obj.border;
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-22, -16);
-                ctx.lineTo(22, -16);
-                ctx.lineTo(16, 26);
-                ctx.lineTo(-16, 26);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#16a34a';
-                ctx.beginPath();
-                ctx.ellipse(-8, -26, 10, 6, -0.4, 0, Math.PI * 2);
-                ctx.ellipse(8, -26, 10, 6, 0.4, 0, Math.PI * 2);
-                ctx.fill();
+            if (s.situation === 'ramp') {
+                ctx.rotate(22 * Math.PI / 180);
             }
+            ctx.fillStyle = obj.color;
+            ctx.strokeStyle = obj.border;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-24, -20, 48, 40, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(obj.name.split(' ')[0], 0, 4);
             ctx.restore();
 
-            // Línea vertical de referencia punteada
-            if (document.getElementById('chk-angle').checked) {
+            if (state.showMutual) {
                 ctx.save();
-                ctx.strokeStyle = '#94a3b8';
-                ctx.setLineDash([4, 4]);
+                ctx.setLineDash([3, 3]);
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+                ctx.lineWidth = 1.2;
                 ctx.beginPath();
-                ctx.moveTo(objX, objY - 36);
-                ctx.lineTo(objX, earthY);
+                ctx.moveTo(objX, objY);
+                ctx.lineTo(objX, earthY + 6);
                 ctx.stroke();
                 ctx.restore();
             }
 
             // Vector Peso sobre el objeto (Tierra -> Objeto, vertical hacia abajo) - ROJO
-            const vecLen = P * 1.45;
-            drawVector(ctx, objX, objY, 0, vecLen, '#dc2626', 'P', `${P.toFixed(1)} N`, 'Tierra → Objeto', { labelSide: 'right' });
+            const vecLen = Math.max(36, P * 1.45);
+            drawVector(ctx, objX, objY, 0, vecLen, '#dc2626', 'P', '', '', { labelSide: 'right' });
 
             // Interacción mutua: Fuerza gravitatoria que el objeto ejerce sobre la Tierra (colineal, aplicada en la Tierra) - ROJO
             if (state.showMutual) {
-                drawVector(ctx, objX, earthY + 6, 0, -vecLen, '#dc2626', "P'", `${P.toFixed(1)} N`, 'Objeto → Tierra', { dashed: true, labelSide: 'left' });
+                drawVector(ctx, objX, earthY + 6, 0, -vecLen, '#dc2626', "P'", '', '', { dashed: true, labelSide: 'left' });
             }
 
-            // Indicador inferior de suelo terrestre
-            ctx.fillStyle = state.showMutual ? '#14532d' : '#64748b';
-            ctx.font = 'bold 11px Inter, sans-serif';
+            // Indicador inferior breve de la Tierra
+            ctx.fillStyle = '#991b1b';
+            ctx.font = 'bold 12px Inter, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('Planeta Tierra (centro de atracción gravitatoria)', w / 2, h - 6);
-            ctx.textAlign = 'left';
+            ctx.fillText('Tierra', w * 0.5, h - 12);
 
             if (state.showMutual) {
                 updateReadoutCards([
-                    { title: '1. Tierra sobre Objeto', val: `${P.toFixed(1)} N (abajo)`, bg: 'bg-red-50', border: 'border-red-200', titleColor: 'text-red-700', valColor: 'text-red-900' },
-                    { title: '2. Objeto sobre Tierra', val: `${P.toFixed(1)} N (arriba)`, bg: 'bg-red-50', border: 'border-red-200', titleColor: 'text-red-700', valColor: 'text-red-900' },
-                    { title: 'Cuerpos de aplicación', val: 'En cuerpos distintos', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                    { title: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                    { label: '1. Tierra sobre Objeto', val: `${P.toFixed(1)} N (hacia abajo)`, bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
+                    { label: '2. Objeto sobre Tierra', val: `${P.toFixed(1)} N (hacia arriba)`, bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
+                    { label: 'Cuerpos de aplicación', val: 'Objeto y Tierra (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                    { label: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                 ]);
             } else {
                 updateReadoutCards([
-                    { title: 'Agente (quien ejerce)', val: 'Planeta Tierra', bg: 'bg-red-50', border: 'border-red-200', titleColor: 'text-red-700', valColor: 'text-red-900' },
-                    { title: 'Receptor (quien recibe)', val: obj.name, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                    { title: 'Dirección y Sentido', val: 'Vertical, hacia abajo', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                    { title: 'Módulo del Peso', val: `${P.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    { label: 'Agente (quien ejerce)', val: 'La Tierra', bg: 'bg-red-50 border-red-200', labelColor: 'text-red-700', valColor: 'text-red-900' },
+                    { label: 'Receptor (quien recibe)', val: obj.name, bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                    { label: 'Dirección y Sentido', val: 'Vertical hacia abajo', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                    { label: 'Módulo del Peso', val: `${P.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                 ]);
             }
         }
 
+        // ESCENA 1: FUERZA NORMAL (EL SOSTÉN PERPENDICULAR DE LAS SUPERFICIES)
         function renderScene1(ctx, w, h) {
             const s = state.tab1;
             const P = s.mass * G;
-            drawGrid(ctx, w, h, 25);
 
             if (s.scenario === 'table') {
-                const tableY = h * 0.54;
-                const cx = w / 2;
-                const N = s.detached ? 0 : P;
+                const surfY = h * 0.62;
+                const gap = s.detached ? 36 : 0;
+                const bookH = 32;
+                const bookW = 90;
+                const bookCenterX = w * 0.5;
+                const bookCenterY = surfY - gap - bookH / 2;
 
                 // Mesa
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(w * 0.16, tableY, w * 0.68, 14);
-                ctx.fillStyle = '#64748b';
-                ctx.fillRect(w * 0.24, tableY + 14, 12, h - tableY - 14);
-                ctx.fillRect(w * 0.76 - 12, tableY + 14, 12, h - tableY - 14);
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(w * 0.18, surfY, w * 0.64, 14);
+                ctx.fillStyle = '#92400e';
+                ctx.fillRect(w * 0.24, surfY + 14, 12, h - surfY - 14);
+                ctx.fillRect(w * 0.76 - 12, surfY + 14, 12, h - surfY - 14);
 
-                const gap = s.detached ? 38 : 0;
-                const bookBottomY = tableY - gap;
-                const bookW = 96, bookH = 34;
-
+                // Libro
                 ctx.fillStyle = '#2563eb';
                 ctx.strokeStyle = '#1e3a8a';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(cx - bookW / 2, bookBottomY - bookH, bookW, bookH, 4);
+                ctx.roundRect(bookCenterX - bookW / 2, bookCenterY - bookH / 2, bookW, bookH, 5);
                 ctx.fill();
                 ctx.stroke();
 
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Libro', cx, bookBottomY - bookH / 2 + 4);
-                ctx.textAlign = 'left';
+                ctx.fillText('Libro', bookCenterX, bookCenterY + 4);
 
                 if (!s.detached) {
-                    const ux = 1, uy = 0;
-                    const nx = 0, ny = -1;
-                    // Recta de acción colineal que atraviesa ambos cuerpos
-                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                    drawRightAngle(ctx, bookCenterX, surfY, 0, '#16a34a');
+                    const nLen = 84;
+                    if (state.showMutual) {
                         ctx.save();
-                        ctx.strokeStyle = '#94a3b8';
-                        ctx.setLineDash([4, 4]);
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(22, 163, 74, 0.45)';
+                        ctx.lineWidth = 1.2;
                         ctx.beginPath();
-                        ctx.moveTo(cx, bookBottomY - bookH - 12);
-                        ctx.lineTo(cx, tableY + 34);
+                        ctx.moveTo(bookCenterX, bookCenterY);
+                        ctx.lineTo(bookCenterX, surfY + 7);
                         ctx.stroke();
                         ctx.restore();
                     }
-                    drawRightAngleSymbol(ctx, cx, tableY, ux, uy, nx, ny, 13, '#16a34a');
-                    // Punto de aplicación desplazado al interior del libro (cuerpo 1) - VERDE
-                    drawVector(ctx, cx, bookBottomY - 12, nx * N * 2.5, ny * N * 2.5, '#16a34a', 'N', `${N.toFixed(1)} N`, 'Mesa → Libro', { labelSide: 'right' });
-
+                    // Normal sobre el libro (Mesa -> Libro, aplicada en el centro del libro) - VERDE
+                    drawVector(ctx, bookCenterX, bookCenterY, 0, -nLen, '#16a34a', 'N', '', '', { labelSide: 'right' });
+                    // Interacción mutua: Fuerza del libro sobre la mesa (colineal, aplicada en la mesa) - VERDE
                     if (state.showMutual) {
-                        // Punto de aplicación desplazado al interior de la mesa (cuerpo 2), sobre la misma recta - VERDE
-                        drawVector(ctx, cx, tableY + 8, -nx * N * 2.5, -ny * N * 2.5, '#16a34a', "N'", `${N.toFixed(1)} N`, 'Libro → Mesa', { dashed: true, labelSide: 'left' });
+                        drawVector(ctx, bookCenterX, surfY + 7, 0, nLen, '#16a34a', "N'", '', '', { dashed: true, labelSide: 'left' });
+                    }
+                } else {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 12px Inter, sans-serif';
+                    ctx.fillText('Sin contacto físico → Fuerza Normal = 0 Newton', bookCenterX, surfY + 34);
+                }
+
+                const nVal = s.detached ? 0 : P;
+                if (state.showMutual) {
+                    updateReadoutCards([
+                        { label: '1. Mesa sobre Libro', val: s.detached ? '0 N (sin contacto)' : `${nVal.toFixed(1)} N (90° arriba)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '2. Libro sobre Mesa', val: s.detached ? '0 N (sin contacto)' : `${nVal.toFixed(1)} N (90° abajo)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Libro y Mesa (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.detached ? 'Nulos' : 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
+                    ]);
+                } else {
+                    updateReadoutCards([
+                        { label: 'Agente (quien ejerce)', val: s.detached ? 'Ninguno (sin contacto)' : 'La mesa horizontal', bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: 'Receptor (quien recibe)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°) hacia arriba', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de la Normal', val: `${nVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
+                    ]);
+                }
+
+            } else if (s.scenario === 'ramp') {
+                const rad = s.angle * Math.PI / 180;
+                const pivotX = w * 0.24;
+                const pivotY = h * 0.78;
+                const rampLen = Math.min(w * 0.56, 300);
+
+                // Tabla inclinada
+                ctx.save();
+                ctx.translate(pivotX, pivotY);
+                ctx.rotate(-rad);
+                ctx.fillStyle = '#fef3c7';
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(rampLen, 0);
+                ctx.lineTo(rampLen, rampLen * Math.tan(rad));
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Posición del libro sobre la tabla
+                const midDist = rampLen * 0.52;
+                const gap = s.detached ? 32 : 0;
+                const bookW = 74;
+                const bookH = 28;
+
+                ctx.fillStyle = '#2563eb';
+                ctx.strokeStyle = '#1e3a8a';
+                ctx.beginPath();
+                ctx.roundRect(midDist - bookW / 2, -bookH - gap, bookW, bookH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Libro', midDist, -bookH / 2 - gap + 4);
+                ctx.restore();
+
+                // Coordenadas reales del punto de contacto y centros en el canvas
+                const contactX = pivotX + midDist * Math.cos(rad);
+                const contactY = pivotY - midDist * Math.sin(rad);
+                const nx = -Math.sin(rad);
+                const ny = -Math.cos(rad);
+
+                const bookCenterX = contactX + nx * (bookH / 2 + gap);
+                const bookCenterY = contactY + ny * (bookH / 2 + gap);
+                const rampBodyX = contactX - nx * 14;
+                const rampBodyY = contactY - ny * 14;
+
+                const nMag = s.detached ? 0 : P * Math.cos(rad);
+                if (!s.detached) {
+                    drawRightAngle(ctx, contactX, contactY, -rad, '#16a34a');
+                    const nLen = Math.max(45, nMag * 2.8);
+                    if (state.showMutual) {
+                        ctx.save();
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(22, 163, 74, 0.45)';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath();
+                        ctx.moveTo(bookCenterX, bookCenterY);
+                        ctx.lineTo(rampBodyX, rampBodyY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                    // Normal sobre el libro (Tabla -> Libro, aplicada en el centro del libro) - VERDE
+                    drawVector(ctx, bookCenterX, bookCenterY, nx * nLen, ny * nLen, '#16a34a', 'N', '', '', { labelSide: 'left' });
+                    // Interacción mutua: Fuerza del libro sobre la tabla (colineal, aplicada en el interior de la tabla) - VERDE
+                    if (state.showMutual) {
+                        drawVector(ctx, rampBodyX, rampBodyY, -nx * nLen, -ny * nLen, '#16a34a', "N'", '', '', { dashed: true, labelSide: 'right' });
                     }
                 } else {
                     ctx.fillStyle = '#dc2626';
                     ctx.font = 'bold 12px Inter, sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('Sin contacto con la mesa → Ambas fuerzas = 0 Newton', cx, tableY - 12);
-                    ctx.textAlign = 'left';
+                    ctx.fillText('Sin contacto físico → Fuerza Normal = 0 Newton', w * 0.5, h * 0.88);
                 }
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: '1. Mesa sobre Libro', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (arriba)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: '2. Libro sobre Mesa', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (abajo)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: 'Cuerpos de aplicación', val: s.detached ? 'Sin contacto' : 'Libro y Mesa (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: s.detached ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: '1. Tabla sobre Libro', val: s.detached ? '0 N' : `${nMag.toFixed(1)} N (90° afuera)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '2. Libro sobre Tabla', val: s.detached ? '0 N' : `${nMag.toFixed(1)} N (90° adentro)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Libro y Tabla (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.detached ? 'Nulos' : 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien sostiene)', val: s.detached ? 'Ninguno (sin contacto)' : 'La Mesa', bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: 'Receptor', val: 'El Libro', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°), arriba', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo de la Normal', val: `${N.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Agente (quien ejerce)', val: s.detached ? 'Ninguno (sin contacto)' : `Tabla (${s.angle}°)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: 'Receptor (quien recibe)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°) a la tabla', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de la Normal', val: `${nMag.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
-            } else if (s.scenario === 'ramp') {
-                const rad = (s.angle * Math.PI) / 180;
-                const N = s.detached ? 0 : P * Math.cos(rad);
+            } else if (s.scenario === 'wall') {
+                const wallX = w * 0.30;
+                const gap = s.detached ? 38 : 0;
+                const bookW = 30;
+                const bookH = 82;
+                const bookCenterX = wallX + gap + bookW / 2;
+                const bookCenterY = h * 0.48;
+                const wallBodyX = wallX - 18;
 
-                const x1 = w * 0.18, x2 = w * 0.84, yBase = h * 0.78;
-                const rampLen = x2 - x1;
-                const rampH = rampLen * Math.tan(rad);
-
+                // Pared vertical
                 ctx.fillStyle = '#cbd5e1';
-                ctx.strokeStyle = '#475569';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(x1, yBase);
-                ctx.lineTo(x2, yBase);
-                ctx.lineTo(x2, yBase - rampH);
-                ctx.closePath();
-                ctx.fill();
-                ctx.stroke();
-
-                const slopeX = x1 + rampLen * 0.48;
-                const slopeY = yBase - rampH * 0.48;
-                const gap = s.detached ? 36 : 0;
-
-                const bookX = slopeX - gap * Math.sin(rad);
-                const bookY = slopeY - gap * Math.cos(rad);
-
-                ctx.save();
-                ctx.translate(bookX, bookY);
-                ctx.rotate(-rad);
-                ctx.fillStyle = '#2563eb';
-                ctx.strokeStyle = '#1e3a8a';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(-42, -30, 84, 30, 4);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 12px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('Libro', 0, -11);
-                ctx.restore();
-
-                if (!s.detached) {
-                    const ux = Math.cos(rad), uy = -Math.sin(rad);
-                    const nx = -Math.sin(rad), ny = -Math.cos(rad);
-                    // Recta de acción colineal perpendicular a la tabla
-                    if (state.showMutual && document.getElementById('chk-angle').checked) {
-                        ctx.save();
-                        ctx.strokeStyle = '#94a3b8';
-                        ctx.setLineDash([4, 4]);
-                        ctx.beginPath();
-                        ctx.moveTo(slopeX + nx * 42, slopeY + ny * 42);
-                        ctx.lineTo(slopeX - nx * 42, slopeY - ny * 42);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-                    drawRightAngleSymbol(ctx, slopeX, slopeY, ux, uy, nx, ny, 13, '#16a34a');
-                    // Punto de aplicación en el cuerpo del libro (desplazado hacia afuera de la superficie) - VERDE
-                    drawVector(ctx, slopeX + nx * 12, slopeY + ny * 12, nx * N * 2.4, ny * N * 2.4, '#16a34a', 'N', `${N.toFixed(1)} N`, 'Tabla → Libro', { labelSide: 'left' });
-
-                    if (state.showMutual) {
-                        // Punto de aplicación en el cuerpo de la tabla (desplazado hacia el interior de la tabla), colineal - VERDE
-                        drawVector(ctx, slopeX - nx * 12, slopeY - ny * 12, -nx * N * 2.4, -ny * N * 2.4, '#16a34a', "N'", `${N.toFixed(1)} N`, 'Libro → Tabla', { dashed: true, labelSide: 'right' });
-                    }
-                } else {
-                    ctx.fillStyle = '#dc2626';
-                    ctx.font = 'bold 12px Inter, sans-serif';
-                    ctx.fillText('Sin contacto → Normal = 0 Newton', x1 + 20, yBase - rampH - 20);
-                }
-
-                if (state.showMutual) {
-                    updateReadoutCards([
-                        { title: '1. Tabla sobre Libro', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (90° fuera)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: '2. Libro sobre Tabla', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (90° hacia tabla)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: 'Cuerpos de aplicación', val: s.detached ? 'Sin contacto' : 'Libro y Tabla (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: s.detached ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
-                    ]);
-                } else {
-                    updateReadoutCards([
-                        { title: 'Agente (quien sostiene)', val: s.detached ? 'Ninguno (sin contacto)' : 'Tabla inclinada', bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: 'Receptor', val: 'El Libro', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Perpendicular (90°) a tabla', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo de la Normal', val: `${N.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
-                    ]);
-                }
-
-            } else {
-                // CONTRA LA PARED VERTICAL
-                const wallX = w * 0.56;
-                const cy = h * 0.50;
-                const N = s.detached ? 0 : 25.0;
-
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(wallX, 20, 24, h - 40);
-                ctx.strokeStyle = '#475569';
+                ctx.fillRect(wallX - 36, 20, 36, h - 40);
+                ctx.strokeStyle = '#64748b';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.moveTo(wallX, 20);
                 ctx.lineTo(wallX, h - 20);
                 ctx.stroke();
 
-                const gap = s.detached ? 42 : 0;
-                const bookRightX = wallX - gap;
-                const bookW = 30, bookH = 88;
+                // Mano sosteniendo el libro contra la pared
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.roundRect(bookCenterX + bookW / 2 + 4, bookCenterY - 12, 46, 24, 8);
+                ctx.fill();
+                ctx.fillStyle = '#78350f';
+                ctx.font = 'bold 9px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Mano', bookCenterX + bookW / 2 + 27, bookCenterY + 3);
 
+                // Libro apoyado contra la pared
                 ctx.fillStyle = '#2563eb';
                 ctx.strokeStyle = '#1e3a8a';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(bookRightX - bookW, cy - bookH / 2, bookW, bookH, 4);
+                ctx.roundRect(bookCenterX - bookW / 2, bookCenterY - bookH / 2, bookW, bookH, 5);
                 ctx.fill();
                 ctx.stroke();
 
-                ctx.fillStyle = '#fde047';
-                ctx.strokeStyle = '#ca8a04';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.roundRect(bookRightX - bookW - 44, cy - 14, 44, 28, 8);
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#713f12';
-                ctx.font = 'bold 10px Inter, sans-serif';
-                ctx.fillText('Mano', bookRightX - bookW - 36, cy + 4);
-
+                const nVal = s.detached ? 0 : 25.0;
                 if (!s.detached) {
-                    // Recta de acción horizontal colineal que atraviesa el libro y la pared
-                    if (state.showMutual && document.getElementById('chk-angle').checked) {
+                    drawRightAngle(ctx, wallX, bookCenterY, Math.PI / 2, '#16a34a');
+                    const nLen = 84;
+                    if (state.showMutual) {
                         ctx.save();
-                        ctx.strokeStyle = '#94a3b8';
-                        ctx.setLineDash([4, 4]);
+                        ctx.setLineDash([3, 3]);
+                        ctx.strokeStyle = 'rgba(22, 163, 74, 0.45)';
+                        ctx.lineWidth = 1.2;
                         ctx.beginPath();
-                        ctx.moveTo(bookRightX - 42, cy);
-                        ctx.lineTo(wallX + 42, cy);
+                        ctx.moveTo(wallBodyX, bookCenterY);
+                        ctx.lineTo(bookCenterX, bookCenterY);
                         ctx.stroke();
                         ctx.restore();
                     }
-                    drawRightAngleSymbol(ctx, wallX, cy, 0, -1, -1, 0, 13, '#16a34a');
-                    // Punto de aplicación en el libro (izquierda de la superficie de contacto) - VERDE
-                    drawVector(ctx, bookRightX - 12, cy, -N * 3.2, 0, '#16a34a', 'N', `${N.toFixed(1)} N`, 'Pared → Libro', { labelSide: 'left' });
-
+                    // Normal sobre el libro (Pared -> Libro, horizontal hacia la derecha) - VERDE
+                    drawVector(ctx, bookCenterX, bookCenterY, nLen, 0, '#16a34a', 'N', '', '', { labelSide: 'above' });
+                    // Interacción mutua: Fuerza del libro sobre la pared (colineal, aplicada en el interior de la pared) - VERDE
                     if (state.showMutual) {
-                        // Punto de aplicación en la pared (derecha de la superficie de contacto), exactamente colineal - VERDE
-                        drawVector(ctx, wallX + 12, cy, N * 3.2, 0, '#16a34a', "N'", `${N.toFixed(1)} N`, 'Libro → Pared', { dashed: true, labelSide: 'right' });
+                        drawVector(ctx, wallBodyX, bookCenterY, -nLen, 0, '#16a34a', "N'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
                     ctx.fillStyle = '#dc2626';
                     ctx.font = 'bold 12px Inter, sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('Separado de la pared → Normal = 0 Newton', w * 0.42, cy + 72);
-                    ctx.textAlign = 'left';
+                    ctx.fillText('Sin contacto con la pared → Fuerza Normal = 0 Newton', w * 0.56, h * 0.85);
                 }
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: '1. Pared sobre Libro', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (izquierda)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: '2. Libro sobre Pared', val: s.detached ? '0,0 N' : `${N.toFixed(1)} N (derecha)`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: 'Cuerpos de aplicación', val: s.detached ? 'Sin contacto' : 'Libro y Pared (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: s.detached ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: '1. Pared sobre Libro', val: s.detached ? '0 N' : `${nVal.toFixed(1)} N (derecha)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: '2. Libro sobre Pared', val: s.detached ? '0 N' : `${nVal.toFixed(1)} N (izquierda)`, bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Libro y Pared (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: s.detached ? 'Nulos' : 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien frena)', val: s.detached ? 'Ninguno (sin contacto)' : 'Pared vertical', bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' },
-                        { title: 'Receptor', val: 'El Libro', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Horizontal, saliendo de pared', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo de la Normal', val: `${N.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Agente (quien ejerce)', val: s.detached ? 'Ninguno (sin contacto)' : 'La pared vertical', bg: 'bg-emerald-50 border-emerald-200', labelColor: 'text-emerald-700', valColor: 'text-emerald-900' },
+                        { label: 'Receptor (quien recibe)', val: 'El libro', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: s.detached ? 'No existe' : 'Horizontal (90° a la pared)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de la Normal', val: `${nVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
             }
         }
 
+        // ESCENA 2: FUERZA DE TENSIÓN (CUERDAS, CABLES Y CORREAS)
         function renderScene2(ctx, w, h) {
             const s = state.tab2;
-            drawGrid(ctx, w, h, 25);
-            const isSlack = s.tensionLevel === 0;
+            const isTaut = s.tensionLevel > 0;
 
             if (s.scenario === 'pinata') {
-                const cx = w / 2;
-                const ceilY = 34;
-                const pinataY = h * 0.62;
-                const T = (s.tensionLevel / 100) * 45;
+                const tVal = isTaut ? 15 + (s.tensionLevel / 100) * 45 : 0;
+                const cx = w * 0.5;
+                const ceilY = 24;
+                const ballY = isTaut ? h * 0.56 : h * 0.42;
 
-                // Techo y gancho
+                // Techo
                 ctx.fillStyle = '#334155';
-                ctx.fillRect(w * 0.2, ceilY - 10, w * 0.6, 10);
-                ctx.beginPath();
-                ctx.arc(cx, ceilY + 2, 4, 0, Math.PI * 2);
-                ctx.fill();
+                ctx.fillRect(w * 0.25, 0, w * 0.5, ceilY);
 
-                // Cuerda
-                ctx.strokeStyle = '#78350f';
-                ctx.lineWidth = 2.8;
+                // Cuerda en gris oscuro neutro para que resalte el vector Tensión azul
+                ctx.strokeStyle = isTaut ? '#475569' : '#94a3b8';
+                ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.moveTo(cx, ceilY + 2);
-                if (isSlack) {
-                    ctx.bezierCurveTo(cx - 45, ceilY + 55, cx + 45, pinataY - 65, cx, pinataY - 26);
+                ctx.moveTo(cx, ceilY);
+                if (isTaut) {
+                    ctx.lineTo(cx, ballY - 26);
                 } else {
-                    ctx.lineTo(cx, pinataY - 26);
+                    ctx.bezierCurveTo(cx + 35, ceilY + 35, cx - 35, ballY - 55, cx, ballY - 26);
                 }
                 ctx.stroke();
 
@@ -1439,488 +1455,482 @@
                 ctx.strokeStyle = '#9d174d';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.arc(cx, pinataY, 26, 0, Math.PI * 2);
+                ctx.arc(cx, ballY, 26, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
+
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.font = 'bold 10px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Piñata', cx, pinataY + 4);
-                ctx.textAlign = 'left';
+                ctx.fillText('Piñata', cx, ballY + 4);
 
-                if (!isSlack) {
-                    // Fuerza de Tensión - AZUL
-                    drawVector(ctx, cx, pinataY - 26, 0, -T * 1.7, '#2563eb', 'T', `${T.toFixed(1)} N`, 'Cuerda → Piñata', { labelSide: 'right' });
-
+                if (isTaut) {
+                    const tLen = Math.max(40, tVal * 1.4);
+                    // Tensión sobre la piñata (Cuerda -> Piñata, vertical hacia arriba) - AZUL
+                    drawVector(ctx, cx, ballY - 26, 0, -tLen, '#2563eb', 'T', '', '', { labelSide: 'right' });
+                    // Interacción mutua: Tracción de la cuerda sobre el gancho del techo (vertical hacia abajo) - AZUL
                     if (state.showMutual) {
-                        drawVector(ctx, cx, ceilY + 2, 0, T * 1.7, '#2563eb', "T'", `${T.toFixed(1)} N`, 'Cuerda → Gancho', { dashed: true, labelSide: 'left' });
+                        drawVector(ctx, cx, ceilY, 0, tLen, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'left' });
                     }
                 } else {
                     ctx.fillStyle = '#dc2626';
                     ctx.font = 'bold 12px Inter, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('Cuerda floja (destensada) → Tensión = 0 Newton', cx, pinataY + 50);
-                    ctx.textAlign = 'left';
+                    ctx.fillText('Cuerda floja (destensada) → Tensión = 0 Newton', cx, ballY + 54);
                 }
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: '1. Cuerda sobre Piñata', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (arriba)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: '2. Cuerda sobre Gancho', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (abajo)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Cuerpos de aplicación', val: isSlack ? 'Cuerda floja' : 'Piñata y Gancho (extremos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: isSlack ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: '1. Cuerda sobre Piñata', val: isTaut ? `${tVal.toFixed(1)} N (arriba)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: '2. Cuerda sobre Techo', val: isTaut ? `${tVal.toFixed(1)} N (abajo)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Piñata y Techo (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: isTaut ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien tira)', val: isSlack ? 'Cuerda floja (no tira)' : 'La Cuerda', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Receptor', val: 'La Piñata', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Dirección y Sentido', val: isSlack ? 'No existe' : 'Vertical, hacia arriba', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo de la Tensión', val: `${T.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Agente (quien ejerce)', val: isTaut ? 'La cuerda tirante' : 'Cuerda floja (no tira)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe)', val: 'La piñata', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
+                        { label: 'Dirección y Sentido', val: isTaut ? 'Vertical hacia arriba (por la cuerda)' : 'Sin fuerza (0 N)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de la Tensión', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
             } else if (s.scenario === 'dog') {
-                const floorY = h * 0.78;
-                const dogX = w * 0.28;
-                const dogY = floorY - 24;
-                const rad = (s.angle * Math.PI) / 180;
-                const ropeLen = 195;
-                const handX = dogX + ropeLen * Math.cos(rad);
-                const handY = dogY - ropeLen * Math.sin(rad);
-                const T = (s.tensionLevel / 100) * 60;
+                const tVal = isTaut ? (s.tensionLevel / 100) * 60 : 0;
+                const groundY = h - 42;
+                const rad = s.angle * Math.PI / 180;
+                const collarX = w * 0.30;
+                const collarY = groundY - 34;
+                const leashLen = 155;
+                const handX = collarX + leashLen * Math.cos(rad);
+                const handY = collarY - leashLen * Math.sin(rad);
 
-                ctx.fillStyle = '#cbd5e1';
-                ctx.fillRect(0, floorY, w, h - floorY);
+                // Vereda
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillRect(0, groundY, w, 42);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, groundY);
+                ctx.lineTo(w, groundY);
+                ctx.stroke();
 
-                // Perro
+                // Perro estilizado
                 ctx.fillStyle = '#b45309';
                 ctx.beginPath();
-                ctx.roundRect(dogX - 34, dogY - 12, 46, 26, 8);
+                ctx.roundRect(collarX - 42, groundY - 38, 48, 26, 8);
                 ctx.fill();
                 ctx.beginPath();
-                ctx.arc(dogX + 12, dogY - 16, 13, 0, Math.PI * 2);
+                ctx.arc(collarX + 4, groundY - 40, 12, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillRect(dogX - 28, dogY + 12, 7, 12);
-                ctx.fillRect(dogX + 2, dogY + 12, 7, 12);
+                ctx.fillRect(collarX - 36, groundY - 14, 8, 14);
+                ctx.fillRect(collarX - 8, groundY - 14, 8, 14);
 
                 // Mano de la persona
-                ctx.fillStyle = '#fde047';
-                ctx.strokeStyle = '#ca8a04';
-                ctx.lineWidth = 2;
+                ctx.fillStyle = '#f59e0b';
                 ctx.beginPath();
                 ctx.arc(handX, handY, 10, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.stroke();
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Mano', handX + 14, handY + 4);
 
-                // Correa
-                ctx.strokeStyle = '#1d4ed8';
+                // Correa en gris oscuro neutro para que resalte el vector Tensión azul
+                ctx.strokeStyle = isTaut ? '#475569' : '#94a3b8';
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                ctx.moveTo(dogX + 14, dogY - 8);
-                if (isSlack) {
-                    const midX = (dogX + handX) / 2;
-                    const midY = (dogY + handY) / 2 + 45;
-                    ctx.quadraticCurveTo(midX, midY, handX, handY);
-                } else {
+                ctx.moveTo(collarX + 2, collarY);
+                if (isTaut) {
                     ctx.lineTo(handX, handY);
+                } else {
+                    ctx.quadraticCurveTo((collarX + handX) / 2, groundY - 4, handX, handY);
                 }
                 ctx.stroke();
 
-                if (!isSlack) {
-                    const vx = T * 1.4 * Math.cos(rad);
-                    const vy = -T * 1.4 * Math.sin(rad);
-                    // Fuerza de Tensión - AZUL
-                    drawVector(ctx, dogX + 14, dogY - 8, vx, vy, '#2563eb', 'T', `${T.toFixed(1)} N`, 'Correa → Collar', { labelSide: 'left' });
-
+                if (isTaut) {
+                    const vecLen = Math.max(40, tVal * 1.3);
+                    // Tensión sobre el perro (Correa -> Collar, hacia la mano) - AZUL
+                    drawVector(ctx, collarX + 2, collarY, Math.cos(rad) * vecLen, -Math.sin(rad) * vecLen, '#2563eb', 'T', '', '', { labelSide: 'above' });
+                    // Interacción mutua: Tracción de la correa sobre la mano (hacia el perro) - AZUL
                     if (state.showMutual) {
-                        drawVector(ctx, handX, handY, -vx, -vy, '#2563eb', "T'", `${T.toFixed(1)} N`, 'Correa → Mano', { dashed: true, labelSide: 'right' });
+                        drawVector(ctx, handX, handY, -Math.cos(rad) * vecLen, Math.sin(rad) * vecLen, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
                     ctx.fillStyle = '#dc2626';
                     ctx.font = 'bold 12px Inter, sans-serif';
-                    ctx.fillText('Correa floja → Tensión = 0 Newton', dogX, floorY + 24);
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Correa floja → Tensión = 0 Newton (la correa no tira)', w * 0.5, groundY + 25);
                 }
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: '1. Correa sobre Collar', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (hacia mano)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: '2. Correa sobre Mano', val: isSlack ? '0,0 N' : `${T.toFixed(1)} N (hacia perro)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Cuerpos de aplicación', val: isSlack ? 'Correa floja' : 'Collar y Mano (extremos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: isSlack ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: '1. Correa sobre Perro', val: isTaut ? `${tVal.toFixed(1)} N (${s.angle}° arriba)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: '2. Correa sobre Mano', val: isTaut ? `${tVal.toFixed(1)} N (${s.angle}° abajo)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Perro y Mano (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: isTaut ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien tira)', val: isSlack ? 'Correa floja' : 'La Correa', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Receptor', val: 'Collar del perro', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Dirección y Sentido', val: isSlack ? 'No existe' : `Línea de correa (${s.angle}°)`, bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo de la Tensión', val: `${T.toFixed(1)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Agente (quien ejerce)', val: isTaut ? 'La correa tirante' : 'Correa floja (no tira)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe)', val: 'Collar del perro', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
+                        { label: 'Dirección y Sentido', val: isTaut ? `A lo largo de la correa (${s.angle}°)` : 'Sin fuerza (0 N)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de la Tensión', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
-            } else {
-                // AUTO REMOLCANDO A OTRO CON LINGA
-                const floorY = h * 0.76;
-                const car1X = w * 0.22;
-                const car2X = w * 0.78;
-                const T = (s.tensionLevel / 100) * 400;
+            } else if (s.scenario === 'tow') {
+                const tVal = isTaut ? (s.tensionLevel / 100) * 80 : 0;
+                const groundY = h - 42;
+                const car1X = w * 0.28;
+                const car2X = isTaut ? w * 0.68 : w * 0.56;
+                const hookY = groundY - 22;
 
-                ctx.fillStyle = '#94a3b8';
-                ctx.fillRect(0, floorY, w, h - floorY);
+                // Calle
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(0, groundY, w, 42);
 
-                const drawCar = (x, color, label) => {
-                    ctx.fillStyle = color;
-                    ctx.beginPath();
-                    ctx.roundRect(x - 45, floorY - 34, 90, 24, 6);
-                    ctx.roundRect(x - 26, floorY - 52, 52, 20, 6);
-                    ctx.fill();
-                    ctx.fillStyle = '#0f172a';
-                    ctx.beginPath();
-                    ctx.arc(x - 26, floorY - 8, 10, 0, Math.PI * 2);
-                    ctx.arc(x + 26, floorY - 8, 10, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.font = 'bold 10px Inter, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(label, x, floorY - 18);
-                    ctx.textAlign = 'left';
-                };
-
-                drawCar(car1X, '#0284c7', 'Auto');
-                drawCar(car2X, '#475569', 'Camioneta');
-
-                const hook1X = car1X + 45;
-                const hook2X = car2X - 45;
-                const hookY = floorY - 20;
-
-                ctx.strokeStyle = '#d97706';
-                ctx.lineWidth = 2.8;
+                // Auto remolcado (izquierda)
+                ctx.fillStyle = '#ef4444';
                 ctx.beginPath();
-                ctx.moveTo(hook1X, hookY);
-                if (isSlack) {
-                    ctx.quadraticCurveTo((hook1X + hook2X) / 2, hookY + 34, hook2X, hookY);
+                ctx.roundRect(car1X - 48, groundY - 40, 88, 28, 6);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(car1X - 28, groundY - 10, 10, 0, Math.PI * 2);
+                ctx.arc(car1X + 22, groundY - 10, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Camioneta remolcadora (derecha)
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.roundRect(car2X - 40, groundY - 46, 94, 34, 6);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(car2X - 20, groundY - 10, 10, 0, Math.PI * 2);
+                ctx.arc(car2X + 34, groundY - 10, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Linga / cuerda de remolque en gris oscuro neutro para que resalte el vector Tensión azul
+                const p1x = car1X + 40;
+                const p2x = car2X - 40;
+                ctx.strokeStyle = isTaut ? '#475569' : '#94a3b8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(p1x, hookY);
+                if (isTaut) {
+                    ctx.lineTo(p2x, hookY);
                 } else {
-                    ctx.lineTo(hook2X, hookY);
+                    ctx.quadraticCurveTo((p1x + p2x) / 2, groundY - 3, p2x, hookY);
                 }
                 ctx.stroke();
 
-                if (!isSlack) {
-                    const vLen = T * 0.22;
-                    // Recta de acción colineal a lo largo de la linga
-                    if (state.showMutual && document.getElementById('chk-angle').checked) {
-                        ctx.save();
-                        ctx.strokeStyle = '#94a3b8';
-                        ctx.setLineDash([4, 4]);
-                        ctx.beginPath();
-                        ctx.moveTo(hook1X - 24, hookY);
-                        ctx.lineTo(hook2X + 24, hookY);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-                    // Punto de aplicación sobre el chasis del auto remolcado - AZUL
-                    drawVector(ctx, hook1X - 10, hookY, vLen, 0, '#2563eb', 'T', `${T.toFixed(0)} N`, 'Linga → Auto', { labelSide: 'right' });
-
+                if (isTaut) {
+                    const vecLen = Math.max(40, tVal * 1.1);
+                    // Tensión sobre el auto remolcado (Linga -> Auto rojo, hacia la derecha) - AZUL
+                    drawVector(ctx, p1x, hookY, vecLen, 0, '#2563eb', 'T', '', '', { labelSide: 'above' });
+                    // Interacción mutua: Tracción de la linga sobre la camioneta (hacia la izquierda) - AZUL
                     if (state.showMutual) {
-                        // Punto de aplicación sobre el chasis de la camioneta, exactamente colineal - AZUL
-                        drawVector(ctx, hook2X + 10, hookY, -vLen, 0, '#2563eb', "T'", `${T.toFixed(0)} N`, 'Linga → Camioneta', { dashed: true, labelSide: 'left' });
+                        drawVector(ctx, p2x, hookY, -vecLen, 0, '#2563eb', "T'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
-                    ctx.fillStyle = '#dc2626';
+                    ctx.fillStyle = '#fca5a5';
                     ctx.font = 'bold 12px Inter, sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('Linga floja (no estirada) → Tensión = 0 Newton', w / 2, hookY - 24);
-                    ctx.textAlign = 'left';
+                    ctx.fillText('Linga floja → Tensión = 0 Newton (la cuerda nunca empuja)', w * 0.5, groundY + 25);
                 }
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: '1. Linga sobre Auto', val: isSlack ? '0 N' : `${T.toFixed(0)} N (derecha)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: '2. Linga sobre Camioneta', val: isSlack ? '0 N' : `${T.toFixed(0)} N (izquierda)`, bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Cuerpos de aplicación', val: isSlack ? 'Linga floja' : 'Auto y Camioneta', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: isSlack ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: '1. Linga sobre Auto rojo', val: isTaut ? `${tVal.toFixed(1)} N (derecha)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: '2. Linga sobre Camioneta', val: isTaut ? `${tVal.toFixed(1)} N (izquierda)` : '0 N (floja)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Auto y Camioneta (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: isTaut ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien tira)', val: isSlack ? 'Linga floja' : 'Linga de remolque', bg: 'bg-blue-50', border: 'border-blue-200', titleColor: 'text-blue-700', valColor: 'text-blue-900' },
-                        { title: 'Receptor', val: 'Auto remolcado', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Dirección y Sentido', val: isSlack ? 'No existe' : 'Horizontal, hacia derecha', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo de la Tensión', val: `${T.toFixed(0)} Newton`, bg: 'bg-amber-50', border: 'border-amber-200', titleColor: 'text-amber-700', valColor: 'text-amber-900' }
+                        { label: 'Agente (quien ejerce)', val: isTaut ? 'La linga tirante' : 'Linga floja (no tira)', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Receptor (quien recibe)', val: 'Auto remolcado', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-700', valColor: 'text-slate-900' },
+                        { label: 'Dirección y Sentido', val: isTaut ? 'Horizontal hacia adelante' : 'Sin fuerza (0 N)', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo de la Tensión', val: `${tVal.toFixed(1)} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
             }
         }
 
+        // ESCENA 3: FUERZA DE ROZAMIENTO (EL FRENO DEL CONTACTO RUGOSO)
         function renderScene3(ctx, w, h) {
             const s = state.tab3;
             const surf = frictionSurfaces[s.surface];
-            drawGrid(ctx, w, h, 25);
-
-            // En la rampa: si pushDirection === 0, el cajón tiende naturalmente a caer rampa abajo (-60).
-            // Si pushDirection > 0, tiende a subir la rampa (+); si pushDirection < 0, tiende a bajar la rampa (-).
-            const effectivePush = s.onRamp
-                ? (s.pushDirection === 0 ? -60 : s.pushDirection)
-                : s.pushDirection;
-            const frMag = Math.abs(effectivePush) === 0 ? 0 : Math.round((Math.abs(effectivePush) / 100) * 120 * surf.factor);
+            const effectivePush = s.onRamp ? (s.pushDirection !== 0 ? s.pushDirection : -55) : s.pushDirection;
+            const fVal = Math.abs(effectivePush) > 0 ? Math.round((Math.abs(effectivePush) / 100) * surf.factor * 150) : 0;
 
             if (!s.onRamp) {
-                const floorY = h * 0.66;
-                const cx = w * 0.45;
-                const boxW = 96, boxH = 62;
+                const floorY = h * 0.65;
+                const boxW = 92;
+                const boxH = 54;
+                const boxX = w * 0.5;
+                const boxY = floorY - boxH / 2;
 
-                // Superficie
+                // Superficie del piso con rugosidades dibujadas
                 ctx.fillStyle = surf.color;
                 ctx.fillRect(0, floorY, w, h - floorY);
                 ctx.strokeStyle = surf.accent;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
                 ctx.moveTo(0, floorY);
-                ctx.lineTo(w, floorY);
+                for (let x = 0; x <= w; x += 10) {
+                    const jag = (x % 20 === 0) ? -surf.roughness * 0.14 : surf.roughness * 0.14;
+                    ctx.lineTo(x, floorY + jag);
+                }
                 ctx.stroke();
 
-                // Cajón pesado
-                ctx.fillStyle = '#b45309';
-                ctx.strokeStyle = '#451a03';
+                // Cajón en tono madera claro para que resalte con total nitidez el vector Rozamiento naranja
+                ctx.fillStyle = '#e5c494';
+                ctx.strokeStyle = '#92400e';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(cx - boxW / 2, floorY - boxH, boxW, boxH, 5);
+                ctx.roundRect(boxX - boxW / 2, boxY - boxH / 2, boxW, boxH, 6);
                 ctx.fill();
                 ctx.stroke();
-                ctx.fillStyle = '#fef3c7';
-                ctx.font = 'bold 12px Inter, sans-serif';
+
+                ctx.fillStyle = '#451a03';
+                ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Cajón', cx, floorY - boxH / 2 + 4);
-                ctx.textAlign = 'left';
+                ctx.fillText('Cajón', boxX, boxY - 6);
 
                 if (effectivePush !== 0) {
-                    const dir = Math.sign(effectivePush);
-                    // Recta de acción horizontal colineal paralela a la superficie de contacto
-                    if (state.showMutual && document.getElementById('chk-angle').checked) {
-                        ctx.save();
-                        ctx.strokeStyle = '#94a3b8';
-                        ctx.setLineDash([4, 4]);
-                        ctx.beginPath();
-                        ctx.moveTo(cx - 120, floorY);
-                        ctx.lineTo(cx + 120, floorY);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
+                    const dir = effectivePush > 0 ? 1 : -1;
+                    // Indicador tenue de tendencia a deslizar
+                    ctx.save();
+                    ctx.setLineDash([4, 4]);
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(boxX + dir * (boxW / 2 + 8), boxY - 12);
+                    ctx.lineTo(boxX + dir * (boxW / 2 + 54), boxY - 12);
+                    ctx.stroke();
+                    ctx.fillStyle = '#475569';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText(dir > 0 ? 'Tendencia →' : '← Tendencia', boxX + dir * (boxW / 2 + 32), boxY - 20);
+                    ctx.restore();
 
-                    // Vector Rozamiento aplicado sobre el cajón (arriba de la línea de contacto) - NARANJA
-                    drawVector(ctx, cx, floorY - 12, -dir * frMag * 1.35, 0, '#ea580c', 'fr', `${frMag} N`, `${surf.name} → Cajón`, { labelSide: dir > 0 ? 'left' : 'right' });
+                    // Vector Fuerza de Rozamiento sobre el cajón (paralela al piso y opuesta a la tendencia) - NARANJA
+                    const vecLen = Math.max(46, fVal * 1.15);
+                    drawVector(ctx, boxX, floorY - 3, -dir * vecLen, 0, '#ea580c', 'fr', '', '', { labelSide: 'above' });
 
-                    // Interacción mutua: Fuerza de rozamiento aplicada sobre el piso (debajo de la línea de contacto) - NARANJA
+                    // Interacción mutua: Fuerza de rozamiento que el cajón ejerce sobre el piso (colineal, en el sentido del empuje) - NARANJA
                     if (state.showMutual) {
-                        drawVector(ctx, cx, floorY + 14, dir * frMag * 1.35, 0, '#ea580c', "fr'", `${frMag} N`, `Cajón → ${surf.name}`, { dashed: true, labelSide: dir > 0 ? 'right' : 'left' });
+                        drawVector(ctx, boxX, floorY + 7, dir * vecLen, 0, '#ea580c', "fr'", '', '', { dashed: true, labelSide: 'below' });
                     }
                 } else {
-                    ctx.fillStyle = '#64748b';
+                    ctx.fillStyle = '#475569';
                     ctx.font = 'bold 12px Inter, sans-serif';
                     ctx.textAlign = 'center';
-                    ctx.fillText('Sin intento de deslizamiento → Rozamiento = 0 Newton', cx, floorY - boxH - 18);
-                    ctx.textAlign = 'left';
+                    ctx.fillText('Sin intento de deslizar en piso horizontal → Rozamiento = 0 Newton', w * 0.5, floorY + 38);
                 }
 
-                // Vista lupa de rugosidades
-                drawMicroscopeZoom(ctx, w - 82, 64, 46, surf);
+                // Lupa microscópica de rugosidades
+                const lupaX = w - 62;
+                const lupaY = 58;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(lupaX, lupaY, 36, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#334155';
+                ctx.stroke();
+                ctx.clip();
 
-                const dirCajonHoriz = effectivePush > 0 ? 'hacia izquierda' : effectivePush < 0 ? 'hacia derecha' : 'nulo';
-                const dirPisoHoriz = effectivePush > 0 ? 'hacia derecha' : effectivePush < 0 ? 'hacia izquierda' : 'nulo';
+                // Dientes del cajón (arriba) y del piso (abajo)
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(lupaX - 40, lupaY - 40, 80, 38);
+                ctx.fillStyle = surf.accent;
+                ctx.fillRect(lupaX - 40, lupaY + 2, 80, 38);
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let lx = lupaX - 36; lx <= lupaX + 36; lx += 8) {
+                    const tooth = ((lx / 8) % 2 === 0) ? surf.roughness * 0.28 : -surf.roughness * 0.28;
+                    ctx.lineTo(lx, lupaY + tooth);
+                }
+                ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Vista lupa', lupaX, lupaY - 22);
+                ctx.restore();
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: `1. ${surf.name} sobre Cajón`, val: frMag === 0 ? '0 N' : `${frMag} N (${dirCajonHoriz})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
-                        { title: `2. Cajón sobre ${surf.name}`, val: frMag === 0 ? '0 N' : `${frMag} N (${dirPisoHoriz})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
-                        { title: 'Cuerpos de aplicación', val: frMag === 0 ? 'Sin intento de roce' : 'Cajón y Piso (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: frMag === 0 ? 'Nulos (0 N)' : 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: `1. ${surf.name} sobre Cajón`, val: effectivePush !== 0 ? `${fVal} N (${effectivePush > 0 ? 'izquierda' : 'derecha'})` : '0 N', bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: `2. Cajón sobre ${surf.name}`, val: effectivePush !== 0 ? `${fVal} N (${effectivePush > 0 ? 'derecha' : 'izquierda'})` : '0 N', bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: 'Cuerpos de aplicación', val: `Cajón y ${surf.name}`, bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: effectivePush !== 0 ? 'Igual valor, opuestos' : 'Nulos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien frena)', val: frMag === 0 ? 'Ninguno (sin empuje)' : surf.name, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
-                        { title: 'Receptor', val: 'El Cajón', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Dirección y Sentido', val: frMag === 0 ? 'No existe' : `Paralelo, ${dirCajonHoriz}`, bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo Rozamiento', val: `${frMag} Newton`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' }
+                        { label: 'Agente (quien ejerce)', val: `${surf.name}`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: 'Receptor (quien recibe)', val: 'El cajón', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: effectivePush === 0 ? 'Sin intento de deslizar' : `Paralelo al piso, hacia la ${effectivePush > 0 ? 'izquierda' : 'derecha'}`, bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo del Rozamiento', val: `${fVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
 
             } else {
-                // CAJÓN APOYADO EN TABLA INCLINADA RUGOSA
-                const rad = (22 * Math.PI) / 180;
-                const x1 = w * 0.16, x2 = w * 0.82, yBase = h * 0.80;
-                const rampLen = x2 - x1;
-                const rampH = rampLen * Math.tan(rad);
+                // Cajón apoyado en tabla inclinada rugosa
+                const rad = 24 * Math.PI / 180;
+                const pivotX = w * 0.24;
+                const pivotY = h * 0.78;
+                const rampLen = Math.min(w * 0.56, 300);
 
+                ctx.save();
+                ctx.translate(pivotX, pivotY);
+                ctx.rotate(-rad);
                 ctx.fillStyle = surf.color;
                 ctx.strokeStyle = surf.accent;
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(x1, yBase);
-                ctx.lineTo(x2, yBase);
-                ctx.lineTo(x2, yBase - rampH);
+                ctx.moveTo(0, 0);
+                ctx.lineTo(rampLen, 0);
+                ctx.lineTo(rampLen, rampLen * Math.tan(rad));
                 ctx.closePath();
                 ctx.fill();
                 ctx.stroke();
 
-                const slopeX = x1 + rampLen * 0.50;
-                const slopeY = yBase - rampH * 0.50;
-
-                ctx.save();
-                ctx.translate(slopeX, slopeY);
-                ctx.rotate(-rad);
-                ctx.fillStyle = '#b45309';
-                ctx.strokeStyle = '#451a03';
-                ctx.lineWidth = 2;
+                const midDist = rampLen * 0.52;
+                ctx.fillStyle = '#e5c494';
+                ctx.strokeStyle = '#92400e';
                 ctx.beginPath();
-                ctx.roundRect(-38, -42, 76, 42, 4);
+                ctx.roundRect(midDist - 36, -32, 72, 32, 5);
                 ctx.fill();
                 ctx.stroke();
-                ctx.fillStyle = '#fef3c7';
-                ctx.font = 'bold 11px Inter, sans-serif';
+
+                ctx.fillStyle = '#451a03';
+                ctx.font = 'bold 10px Inter, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Cajón', 0, -18);
+                ctx.fillText('Cajón', midDist, -15);
                 ctx.restore();
 
-                // ux, uy: vector unitario rampa arriba (hacia la derecha y arriba)
-                const ux = Math.cos(rad), uy = -Math.sin(rad);
-                // nx, ny: vector unitario perpendicular saliendo de la rampa
-                const nx = -Math.sin(rad), ny = -Math.cos(rad);
-                // tendDir: +1 si tiende a subir la rampa (derecha), -1 si tiende a bajar la rampa (izquierda)
-                const tendDir = Math.sign(effectivePush);
-                // El rozamiento sobre el cajón es siempre OPUESTO a tendDir (-tendDir)
-                const frDir = -tendDir;
+                const contactX = pivotX + midDist * Math.cos(rad);
+                const contactY = pivotY - midDist * Math.sin(rad);
 
-                // Recta de acción colineal paralela a la tabla inclinada
-                if (state.showMutual && document.getElementById('chk-angle').checked) {
-                    ctx.save();
-                    ctx.strokeStyle = '#94a3b8';
-                    ctx.setLineDash([4, 4]);
-                    ctx.beginPath();
-                    ctx.moveTo(slopeX - ux * 110, slopeY - uy * 110);
-                    ctx.lineTo(slopeX + ux * 110, slopeY + uy * 110);
-                    ctx.stroke();
-                    ctx.restore();
-                }
+                // Si pushDirection > 0 (intenta subir rampa), la tendencia es rampa arriba (+1) y el rozamiento sobre el cajón va rampa abajo (-1).
+                // Si pushDirection <= 0 (solo apoyado o empujado hacia abajo), la tendencia es rampa abajo (-1) y el rozamiento sobre el cajón va rampa arriba (+1).
+                const tendencySign = s.pushDirection > 0 ? 1 : -1;
+                const frSignOnBox = -tendencySign; // Siempre opuesto a la tendencia de movimiento
 
-                // Rozamiento aplicado sobre el cajón (interior del cajón, sentido frDir) - NARANJA
-                drawVector(
-                    ctx,
-                    slopeX + nx * 12,
-                    slopeY + ny * 12,
-                    frDir * ux * frMag * 1.35,
-                    frDir * uy * frMag * 1.35,
-                    '#ea580c',
-                    'fr',
-                    `${frMag} N`,
-                    `${surf.name} → Cajón`,
-                    { labelSide: frDir > 0 ? 'right' : 'left' }
-                );
+                const tx = frSignOnBox * Math.cos(rad);
+                const ty = -frSignOnBox * Math.sin(rad);
+                const vecLen = Math.max(46, fVal * 1.15);
 
-                // Interacción mutua aplicada sobre la tabla inclinada (interior de la tabla, sentido opuesto -frDir) - NARANJA
+                // Indicador tenue de tendencia a deslizar
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1.8;
+                const tendX = tendencySign * Math.cos(rad);
+                const tendY = -tendencySign * Math.sin(rad);
+                ctx.beginPath();
+                ctx.moveTo(contactX + tendX * 42, contactY + tendY * 42 - 18);
+                ctx.lineTo(contactX + tendX * 84, contactY + tendY * 84 - 18);
+                ctx.stroke();
+                ctx.fillStyle = '#475569';
+                ctx.font = 'bold 9.5px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(tendencySign > 0 ? 'Tendencia: subir ↗' : '↙ Tendencia: bajar', contactX + tendX * 64, contactY + tendY * 64 - 26);
+                ctx.restore();
+
+                // Rozamiento sobre el cajón (paralelo a la tabla, opuesto a la tendencia) - NARANJA
+                const boxDirLabel = frSignOnBox > 0 ? 'rampa arriba' : 'rampa abajo';
+                const surfDirLabel = frSignOnBox > 0 ? 'rampa abajo' : 'rampa arriba';
+
+                drawVector(ctx, contactX, contactY - 3, tx * vecLen, ty * vecLen, '#ea580c', 'fr', '', '', { labelSide: frSignOnBox > 0 ? 'above' : 'below' });
+
+                // Interacción mutua: Fuerza paralela del cajón sobre la tabla inclinada (en sentido de la tendencia) - NARANJA
                 if (state.showMutual) {
-                    drawVector(
-                        ctx,
-                        slopeX - nx * 14,
-                        slopeY - ny * 14,
-                        -frDir * ux * frMag * 1.35,
-                        -frDir * uy * frMag * 1.35,
-                        '#ea580c',
-                        "fr'",
-                        `${frMag} N`,
-                        `Cajón → ${surf.name}`,
-                        { dashed: true, labelSide: frDir > 0 ? 'left' : 'right' }
-                    );
+                    drawVector(ctx, contactX, contactY + 7, -tx * vecLen, -ty * vecLen, '#ea580c', "fr'", '', '', { dashed: true, labelSide: frSignOnBox > 0 ? 'below' : 'above' });
                 }
 
-                drawMicroscopeZoom(ctx, w - 82, 64, 46, surf);
+                // Lupa microscópica de rugosidades también visible en modo rampa
+                const lupaX = w - 62;
+                const lupaY = 58;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(lupaX, lupaY, 36, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = '#334155';
+                ctx.stroke();
+                ctx.clip();
 
-                const dirCajonLabel = frDir > 0 ? 'rampa arriba' : 'rampa abajo';
-                const dirTablaLabel = frDir > 0 ? 'rampa abajo' : 'rampa arriba';
+                ctx.fillStyle = '#d97706';
+                ctx.fillRect(lupaX - 40, lupaY - 40, 80, 38);
+                ctx.fillStyle = surf.accent;
+                ctx.fillRect(lupaX - 40, lupaY + 2, 80, 38);
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                for (let lx = lupaX - 36; lx <= lupaX + 36; lx += 8) {
+                    const tooth = ((lx / 8) % 2 === 0) ? surf.roughness * 0.28 : -surf.roughness * 0.28;
+                    ctx.lineTo(lx, lupaY + tooth);
+                }
+                ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 8px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Vista lupa', lupaX, lupaY - 22);
+                ctx.restore();
 
                 if (state.showMutual) {
                     updateReadoutCards([
-                        { title: `1. ${surf.name} sobre Cajón`, val: `${frMag} N (${dirCajonLabel})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
-                        { title: `2. Cajón sobre ${surf.name}`, val: `${frMag} N (${dirTablaLabel})`, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
-                        { title: 'Cuerpos de aplicación', val: 'Cajón y Tabla (distintos)', bg: 'bg-indigo-50', border: 'border-indigo-200', titleColor: 'text-indigo-700', valColor: 'text-indigo-900' },
-                        { title: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' }
+                        { label: `1. ${surf.name} sobre Cajón`, val: `${fVal} N (${boxDirLabel})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: `2. Cajón sobre ${surf.name}`, val: `${fVal} N (${surfDirLabel})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: 'Cuerpos de aplicación', val: 'Cajón y Tabla (distintos)', bg: 'bg-indigo-50 border-indigo-200', labelColor: 'text-indigo-700', valColor: 'text-indigo-900' },
+                        { label: 'Módulo y Sentidos', val: 'Igual valor, opuestos', bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' }
                     ]);
                 } else {
                     updateReadoutCards([
-                        { title: 'Agente (quien frena)', val: surf.name, bg: 'bg-orange-50', border: 'border-orange-200', titleColor: 'text-orange-700', valColor: 'text-orange-950' },
-                        { title: 'Receptor', val: 'El Cajón', bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Dirección y Sentido', val: `Paralelo, ${dirCajonLabel}`, bg: 'bg-slate-50', border: 'border-slate-200', titleColor: 'text-slate-600', valColor: 'text-slate-900' },
-                        { title: 'Módulo Rozamiento', val: `${frMag} Newton`, bg: 'bg-emerald-50', border: 'border-emerald-200', titleColor: 'text-emerald-700', valColor: 'text-emerald-900' }
+                        { label: 'Agente (quien ejerce)', val: `Tabla rugosa (${surf.name})`, bg: 'bg-orange-50 border-orange-200', labelColor: 'text-orange-700', valColor: 'text-orange-900' },
+                        { label: 'Receptor (quien recibe)', val: 'El cajón apoyado', bg: 'bg-blue-50 border-blue-200', labelColor: 'text-blue-700', valColor: 'text-blue-900' },
+                        { label: 'Dirección y Sentido', val: `Paralelo a la tabla, ${boxDirLabel}`, bg: 'bg-slate-50 border-slate-200', labelColor: 'text-slate-600', valColor: 'text-slate-800' },
+                        { label: 'Módulo del Rozamiento', val: `${fVal} Newton`, bg: 'bg-amber-50 border-amber-200', labelColor: 'text-amber-700', valColor: 'text-amber-900' }
                     ]);
                 }
             }
         }
 
-        function drawMicroscopeZoom(ctx, cx, cy, r, surf) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#334155';
-            ctx.stroke();
-            ctx.clip();
-
-            // Dientes microscópicos superiores (cajón) e inferiores (piso)
-            const amp = surf.roughness * 0.45;
-            ctx.fillStyle = '#d97706';
-            ctx.beginPath();
-            ctx.moveTo(cx - r, cy - r);
-            for (let x = cx - r; x <= cx + r; x += 10) {
-                const yOff = ((x / 10) % 2 === 0) ? amp : 2;
-                ctx.lineTo(x, cy - 2 + yOff);
-            }
-            ctx.lineTo(cx + r, cy - r);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = surf.accent;
-            ctx.beginPath();
-            ctx.moveTo(cx - r, cy + r);
-            for (let x = cx - r; x <= cx + r; x += 10) {
-                const yOff = ((x / 10) % 2 === 0) ? 2 : amp;
-                ctx.lineTo(x, cy + 4 - yOff);
-            }
-            ctx.lineTo(cx + r, cy + r);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = '#0f172a';
-            ctx.font = 'bold 9.5px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Vista lupa', cx, cy - r + 14);
-            ctx.restore();
-        }
-
         // ============================================================================
-        // BUCLE PRINCIPAL DE ANIMACIÓN
+        // BUCLE DE ANIMACIÓN PRINCIPAL
         // ============================================================================
-        function mainLoop(timestamp) {
+        function animate(timestamp) {
             if (!lastTimestamp) lastTimestamp = timestamp;
-            const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+            const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
             lastTimestamp = timestamp;
 
-            const simCanvas = document.getElementById('simCanvas');
+            const canvas = document.getElementById('simCanvas');
+            if (canvas) {
+                const { ctx, w, h } = setupCanvasResolution(canvas);
+                ctx.clearRect(0, 0, w, h);
+                drawGrid(ctx, w, h, 25);
 
-            if (simCanvas) {
-                const sim = setupCanvasResolution(simCanvas);
-                sim.ctx.clearRect(0, 0, sim.w, sim.h);
-
-                if (activeTab === 0) renderScene0(sim.ctx, sim.w, sim.h, dt);
-                else if (activeTab === 1) renderScene1(sim.ctx, sim.w, sim.h);
-                else if (activeTab === 2) renderScene2(sim.ctx, sim.w, sim.h);
-                else if (activeTab === 3) renderScene3(sim.ctx, sim.w, sim.h);
+                if (activeTab === 0) renderScene0(ctx, w, h, dt);
+                else if (activeTab === 1) renderScene1(ctx, w, h);
+                else if (activeTab === 2) renderScene2(ctx, w, h);
+                else if (activeTab === 3) renderScene3(ctx, w, h);
             }
 
-            requestAnimationFrame(mainLoop);
+            requestAnimationFrame(animate);
         }
 
-        window.addEventListener('load', () => {
+        window.onload = function () {
             switchTab(0);
-            requestAnimationFrame(mainLoop);
-        });
+            requestAnimationFrame(animate);
+        };
     </script>
 </body>
 </html>
